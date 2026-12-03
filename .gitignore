@@ -1,1 +1,31 @@
+# Compiled Java class files & build outputs
+*.class
+bin/
+out/
+target/
+
+# Java package archives & logs
+*.jar
+*.war
+*.ear
+hs_err_pid*
+
+# IDE & editor settings (IntelliJ IDEA, VS Code, Eclipse)
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# Runtime save files & local player data
+data/
+*.dat
+*.ser
+*.properties
+
+# OS generated files
 .DS_Store
+Thumbs.db
