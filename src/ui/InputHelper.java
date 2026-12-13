@@ -3,17 +3,19 @@ package src.ui;
 import java.util.Scanner;
 
 public class InputHelper {
+    private static Scanner sharedScanner = new Scanner(System.in);
     private Scanner scanner;
 
     public InputHelper() {
-        this.scanner = new Scanner(System.in);
+        this.scanner = sharedScanner;
     }
 
     public InputHelper(Scanner scanner) {
         if (scanner != null) {
             this.scanner = scanner;
+            sharedScanner = scanner;
         } else {
-            this.scanner = new Scanner(System.in);
+            this.scanner = sharedScanner;
         }
     }
 
@@ -86,6 +88,16 @@ public class InputHelper {
             return false;
         }
         return confirmYesNo(secondPrompt);
+    }
+
+    // Pauses the screen until the player presses Enter.
+    // Note: readInt(), readString(), and confirmYesNo() all use nextLine(),
+    // so no leftover newline remains in the input buffer.
+    public static void pressEnterToContinue() {
+        System.out.print("\nPress Enter to continue...");
+        if (sharedScanner.hasNextLine()) {
+            sharedScanner.nextLine();
+        }
     }
 
     public void close() {

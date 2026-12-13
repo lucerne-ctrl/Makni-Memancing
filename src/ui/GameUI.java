@@ -13,6 +13,14 @@ import src.storage.SaveManager;
 
 public class GameUI {
 
+    // Clears the terminal screen using ANSI escape codes.
+    // Note: If ANSI codes do not render in an older IDE console,
+    // you can replace this with a for-loop that prints 50 blank lines.
+    public static void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+    }
+
     // Displays the game title banner at startup
     public void displayWelcomeBanner() {
         System.out.println("============================================================");

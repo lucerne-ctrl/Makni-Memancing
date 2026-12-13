@@ -35,15 +35,14 @@ public class Main {
         // Load available fish species from resources/fish.txt
         List<Fish> availableFish = saveManager.loadFishSpecies(FISH_FILE_PATH);
 
-        // Show welcome banner
-        gameUI.displayWelcomeBanner();
-
         // Startup Save Slot selection loop (1-3: Play, 4: Delete Save, 0: Exit)
         Player player = null;
         int selectedSlot = -1;
         String activeSavePath = null;
 
         while (player == null) {
+            GameUI.clearScreen();
+            gameUI.displayWelcomeBanner();
             gameUI.displaySaveSlots(saveManager);
             int menuChoice = inputHelper.readInt("Choose an option (0-4): ", 0, 4);
 
@@ -53,6 +52,7 @@ public class Main {
                 return;
             } else if (menuChoice == 4) {
                 handleDeleteSaveSlot(saveManager, inputHelper);
+                InputHelper.pressEnterToContinue();
             } else {
                 selectedSlot = menuChoice;
                 activeSavePath = saveManager.getSlotFilePath(selectedSlot);
@@ -86,12 +86,15 @@ public class Main {
                     player = createNewPlayer(inputHelper, worldMap);
                     autoSave(saveManager, player, activeSavePath, selectedSlot);
                 }
+
+                InputHelper.pressEnterToContinue();
             }
         }
 
         // Main game loop
         boolean isRunning = true;
         while (isRunning) {
+            GameUI.clearScreen();
             gameUI.displayPlayerStatus(player);
             gameUI.displayMainMenu();
 
@@ -105,11 +108,14 @@ public class Main {
                     if (caughtFish != null) {
                         autoSave(saveManager, player, activeSavePath, selectedSlot);
                     }
+                    InputHelper.pressEnterToContinue();
                     break;
 
                 case 2:
                     // View player's fish inventory
+                    GameUI.clearScreen();
                     gameUI.displayInventory(player.getInventory());
+                    InputHelper.pressEnterToContinue();
                     break;
 
                 case 3:
@@ -126,6 +132,7 @@ public class Main {
 
                 case 5:
                     // Save player progress and exit
+                    GameUI.clearScreen();
                     boolean saved = saveManager.savePlayer(player, activeSavePath);
                     if (saved) {
                         System.out.println("Game progress saved successfully to Slot " + selectedSlot
@@ -139,6 +146,7 @@ public class Main {
 
                 default:
                     System.out.println("Invalid menu choice. Please try again.");
+                    InputHelper.pressEnterToContinue();
                     break;
             }
         }
@@ -220,6 +228,7 @@ public class Main {
             SaveManager saveManager, String activeSavePath, int activeSlot) {
         boolean inShop = true;
         while (inShop) {
+            GameUI.clearScreen();
             gameUI.displayShopMenu(player, shopService);
             int shopChoice = inputHelper.readInt("Choose a shop option (0-3): ", 0, 3);
 
@@ -228,7 +237,9 @@ public class Main {
                     List<Fish> inventory = player.getInventory();
                     if (inventory.isEmpty()) {
                         System.out.println("Your inventory is empty. Nothing to sell.");
+                        InputHelper.pressEnterToContinue();
                     } else {
+                        GameUI.clearScreen();
                         gameUI.displayInventory(inventory);
                         int fishChoice = inputHelper.readInt(
                                 "Enter fish number to sell (0 to cancel): ", 0, inventory.size());
@@ -237,6 +248,7 @@ public class Main {
                             if (earned > 0) {
                                 autoSave(saveManager, player, activeSavePath, activeSlot);
                             }
+                            InputHelper.pressEnterToContinue();
                         }
                     }
                     break;
@@ -256,6 +268,7 @@ public class Main {
                             System.out.println("Sell all cancelled.");
                         }
                     }
+                    InputHelper.pressEnterToContinue();
                     break;
 
                 case 3:
@@ -263,6 +276,7 @@ public class Main {
                     if (upgraded) {
                         autoSave(saveManager, player, activeSavePath, activeSlot);
                     }
+                    InputHelper.pressEnterToContinue();
                     break;
 
                 case 0:
@@ -271,6 +285,7 @@ public class Main {
 
                 default:
                     System.out.println("Invalid shop option.");
+                    InputHelper.pressEnterToContinue();
                     break;
             }
         }
@@ -280,9 +295,12 @@ public class Main {
     private static void handleTravelMenu(Player player, WorldMap worldMap, TravelManager travelManager,
             GameUI gameUI, InputHelper inputHelper,
             SaveManager saveManager, String activeSavePath, int activeSlot) {
+        GameUI.clearScreen();
+
         Location currentLocation = worldMap.getLocationByName(player.getCurrentLocationName());
         if (currentLocation == null) {
             System.out.println("Error: Current location was not found on the map.");
+            InputHelper.pressEnterToContinue();
             return;
         }
 
@@ -299,6 +317,7 @@ public class Main {
 
         if (destinations.isEmpty()) {
             System.out.println("There are no other islands reachable from " + currentLocation.getName() + ".");
+            InputHelper.pressEnterToContinue();
             return;
         }
 
@@ -312,6 +331,7 @@ public class Main {
             if (traveled) {
                 autoSave(saveManager, player, activeSavePath, activeSlot);
             }
+            InputHelper.pressEnterToContinue();
         }
     }
 }
