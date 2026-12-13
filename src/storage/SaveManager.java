@@ -1,5 +1,206 @@
 package src.storage;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+import src.model.Fish;
+import src.model.FishingRod;
+import src.model.Player;
+import src.model.Rarity;
+
 public class SaveManager {
-    
+
+    // Save Player state to a plain text comma-separated file using FileWriter
+    public boolean savePlayer(Player player, String filePath) {
+        if (player == null || filePath == null) {
+            return false;
+        }
+
+        FileWriter writer = null;
+        try {
+            File file = new File(filePath);
+            File parentDir = file.getParentFile();
+            if (parentDir != null && !parentDir.exists()) {
+                parentDir.mkdirs();
+            }
+
+            writer = new FileWriter(file);
+
+            // Line 1: Player basic info (name,currentGold,totalGoldEarned,currentLocationName)
+            writer.write(player.getName() + ","
+                    + player.getCurrentGold() + ","
+                    + player.getTotalGoldEarned() + ","
+                    + player.getCurrentLocationName() + "\n");
+
+            // Line 2: Equipped rod info (name,level,luckBonus,weightMultiplier,upgradeCost)
+            FishingRod rod = player.getEquippedRod();
+            writer.write(rod.getName() + ","
+                    + rod.getLevel() + ","
+                    + rod.getLuckBonus() + ","
+                    + rod.getWeightMultiplier() + ","
+                    + rod.getUpgradeCost() + "\n");
+
+            // Line 3: Number of fish in inventory (same count-first pattern as location.txt)
+            List<Fish> inventory = player.getInventory();
+            writer.write(inventory.size() + "\n");
+
+            // Next N lines: Each fish (name,rarity,weight,goldValue,locationName)
+            for (int i = 0; i < inventory.size(); i++) {
+                Fish fish = inventory.get(i);
+                writer.write(fish.getName() + ","
+                        + fish.getRarity().name() + ","
+                        + fish.getWeight() + ","
+                        + fish.getGoldValue() + ","
+                        + fish.getLocationName() + "\n");
+            }
+
+            return true;
+        } catch (IOException e) {
+            System.out.println("Error saving game data: " + e.getMessage());
+            return false;
+        } finally {
+            if (writer != null) {
+                try {
+                    writer.close();
+                } catch (IOException e) {
+                    System.out.println("Error closing save file: " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    // Load Player state from a plain text comma-separated file using Scanner
+    public Player loadPlayer(String filePath) {
+        if (filePath == null) {
+            return null;
+        }
+
+        File file = new File(filePath);
+        if (!file.exists() || file.length() == 0) {
+            return null;
+        }
+
+        Scanner scanner = null;
+        try {
+            scanner = new Scanner(file);
+
+            // Line 1: Player basic info
+            if (!scanner.hasNextLine()) {
+                return null;
+            }
+            String[] playerParts = scanner.nextLine().trim().split(",");
+            String playerName = playerParts[0].trim();
+            int currentGold = Integer.parseInt(playerParts[1].trim());
+            int totalGoldEarned = Integer.parseInt(playerParts[2].trim());
+            String currentLocationName = playerParts[3].trim();
+
+            // Line 2: Equipped rod info
+            if (!scanner.hasNextLine()) {
+                return null;
+            }
+            String[] rodParts = scanner.nextLine().trim().split(",");
+            String rodName = rodParts[0].trim();
+            int rodLevel = Integer.parseInt(rodParts[1].trim());
+            double luckBonus = Double.parseDouble(rodParts[2].trim());
+            double weightMultiplier = Double.parseDouble(rodParts[3].trim());
+            int upgradeCost = Integer.parseInt(rodParts[4].trim());
+            FishingRod equippedRod = new FishingRod(rodName, rodLevel, luckBonus, weightMultiplier, upgradeCost);
+
+            // Line 3: Fish inventory count
+            List<Fish> inventory = new ArrayList<Fish>();
+            if (scanner.hasNextLine()) {
+                int fishCount = Integer.parseInt(scanner.nextLine().trim());
+
+                // Next N lines: Caught fish records
+                for (int i = 0; i < fishCount && scanner.hasNextLine(); i++) {
+                    String line = scanner.nextLine().trim();
+                    if (line.isEmpty()) {
+                        continue;
+                    }
+                    String[] fishParts = line.split(",");
+                    String fishName = fishParts[0].trim();
+                    Rarity rarity = Rarity.valueOf(fishParts[1].trim().toUpperCase());
+                    double weight = Double.parseDouble(fishParts[2].trim());
+                    int goldValue = Integer.parseInt(fishParts[3].trim());
+                    String locationName = fishParts[4].trim();
+
+                    Fish fish = new Fish(fishName, rarity, weight, goldValue, locationName);
+                    inventory.add(fish);
+                }
+            }
+
+            return new Player(playerName, currentGold, totalGoldEarned, currentLocationName, equippedRod, inventory);
+        } catch (Exception e) {
+            System.out.println("Error loading save file: " + e.getMessage());
+            return null;
+        } finally {
+            if (scanner != null) {
+                scanner.close();
+            }
+        }
+    }
+
+    // Load available fish species from resources/fish.txt using Scanner
+    // File format (matches location.txt count-first style):
+    // Line 1: N (number of fish species)
+    // Next N lines: LocationName,FishName,Rarity,MinWeight,MaxWeight,BaseGold
+    public List<Fish> loadFishSpecies(String filePath) {
+        List<Fish> speciesList = new ArrayList<Fish>();
+        if (filePath == null) {
+            return speciesList;
+        }
+
+        File file = new File(filePath);
+        if (!file.exists()) {
+            System.out.println("Fish data file not found: " + filePath);
+            return speciesList;
+        }
+
+        Scanner scanner = null;
+        try {
+            scanner = new Scanner(file);
+
+            if (!scanner.hasNextLine()) {
+                return speciesList;
+            }
+
+            // Read total count on the first line (same style as resources/location.txt)
+            int count = Integer.parseInt(scanner.nextLine().trim());
+
+            for (int i = 0; i < count && scanner.hasNextLine(); i++) {
+                String line = scanner.nextLine().trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    i--;
+                    continue;
+                }
+
+                String[] parts = line.split(",");
+                if (parts.length < 6) {
+                    continue;
+                }
+
+                String locationName = parts[0].trim();
+                String fishName = parts[1].trim();
+                Rarity rarity = Rarity.valueOf(parts[2].trim().toUpperCase());
+                double minWeight = Double.parseDouble(parts[3].trim());
+                double maxWeight = Double.parseDouble(parts[4].trim());
+                int baseGold = Integer.parseInt(parts[5].trim());
+
+                Fish species = new Fish(locationName, fishName, rarity, minWeight, maxWeight, baseGold);
+                speciesList.add(species);
+            }
+        } catch (Exception e) {
+            System.out.println("Error reading fish data: " + e.getMessage());
+        } finally {
+            if (scanner != null) {
+                scanner.close();
+            }
+        }
+
+        return speciesList;
+    }
 }

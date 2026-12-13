@@ -1,5 +1,29 @@
 package src.model;
 
-public class Rarity {
-    
+public enum Rarity {
+    COMMON("Common", 60),
+    UNCOMMON("Uncommon", 25),
+    RARE("Rare", 12),
+    LEGENDARY("Legendary", 3);
+
+    private String displayName;
+    private int dropWeight;
+
+    Rarity(String displayName, int dropWeight) {
+        this.displayName = displayName;
+        this.dropWeight = dropWeight;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public int getDropWeight() {
+        return dropWeight;
+    }
+
+    @Override
+    public String toString() {
+        return displayName;
+    }
 }
