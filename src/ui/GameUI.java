@@ -15,7 +15,7 @@ public class GameUI {
     // Displays the game title banner at startup
     public void displayWelcomeBanner() {
         System.out.println("============================================================");
-        System.out.println("                     FISHING ADVENTURE                      ");
+        System.out.println("                      MAKNI MEMANCING                       ");
         System.out.println("       Cast your line, explore islands, earn gold!          ");
         System.out.println("============================================================");
     }
@@ -184,6 +184,6 @@ public class GameUI {
                 player.getCurrentGold() + " Gold",
                 player.getTotalGoldEarned() + " Gold");
         System.out.println("============================================================");
-        System.out.println(" Thank you for playing Fishing Adventure! See you next time!");
+        System.out.println(" Thank you for playing Makni Memancing! See you next time!");
     }
 }

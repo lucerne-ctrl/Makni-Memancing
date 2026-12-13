@@ -45,7 +45,7 @@ public class Main {
             System.out.println("Welcome back, " + player.getName() + "! Your saved game has been loaded.");
             fishingEngine.sortInventoryByGoldDescending(player.getInventory());
         } else {
-            System.out.println("No saved game found. Let's start a new Fishing Adventure!");
+            System.out.println("No saved game found. Let's start a new Makni Memancing game!");
             String playerName = readValidPlayerName(inputHelper);
             player = new Player(playerName);
 
