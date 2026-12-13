@@ -3,7 +3,7 @@ package src.model;
 import java.util.Objects;
 
 public class Location {
-    private final String name;
+    private String name;
     private int requiredRodLevel;
 
     public Location(String name) {
@@ -29,16 +29,27 @@ public class Location {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof Location))
+        }
+        if (!(o instanceof Location)) {
             return false;
-        Location location = (Location) o;
-        return Objects.equals(name.toLowerCase(), location.name.toLowerCase());
+        }
+        Location other = (Location) o;
+        if (this.name == null && other.name == null) {
+            return true;
+        }
+        if (this.name == null || other.name == null) {
+            return false;
+        }
+        return this.name.equalsIgnoreCase(other.name);
     }
 
     @Override
     public int hashCode() {
+        if (name == null) {
+            return 0;
+        }
         return Objects.hash(name.toLowerCase());
     }
 
