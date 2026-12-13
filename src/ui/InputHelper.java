@@ -59,6 +59,35 @@ public class InputHelper {
         }
     }
 
+    // Asks a Yes/No question (accepts Y/YES or N/NO, case-insensitive)
+    public boolean confirmYesNo(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+
+            if (!scanner.hasNextLine()) {
+                return false;
+            }
+
+            String answer = scanner.nextLine().trim().toUpperCase();
+            if (answer.equals("Y") || answer.equals("YES")) {
+                return true;
+            } else if (answer.equals("N") || answer.equals("NO")) {
+                return false;
+            } else {
+                System.out.println("Invalid input! Please enter Y or N.");
+            }
+        }
+    }
+
+    // Asks for confirmation twice and returns true only if both answers are Yes
+    public boolean doubleConfirm(String firstPrompt, String secondPrompt) {
+        boolean firstChoice = confirmYesNo(firstPrompt);
+        if (!firstChoice) {
+            return false;
+        }
+        return confirmYesNo(secondPrompt);
+    }
+
     public void close() {
         if (scanner != null) {
             scanner.close();

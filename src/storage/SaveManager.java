@@ -14,6 +14,61 @@ import src.model.Rarity;
 
 public class SaveManager {
 
+    // Returns the file path for a given save slot (1 to 3)
+    public String getSlotFilePath(int slot) {
+        return "data/save_slot_" + slot + ".txt";
+    }
+
+    // Checks whether a save file exists for the given slot
+    public boolean slotExists(int slot) {
+        File file = new File(getSlotFilePath(slot));
+        return file.exists() && file.length() > 0;
+    }
+
+    // Reads Line 1 of the slot file to build a short preview, or "[Empty]" if not
+    // found
+    public String getSlotSummary(int slot) {
+        if (!slotExists(slot)) {
+            return "Slot " + slot + ": [Empty]";
+        }
+
+        File file = new File(getSlotFilePath(slot));
+        Scanner scanner = null;
+        try {
+            scanner = new Scanner(file);
+            if (!scanner.hasNextLine()) {
+                return "Slot " + slot + ": [Empty]";
+            }
+
+            String line = scanner.nextLine().trim();
+            String[] parts = line.split(",");
+            if (parts.length < 4) {
+                return "Slot " + slot + ": [Corrupted Save]";
+            }
+
+            String playerName = parts[0].trim();
+            String currentGold = parts[1].trim();
+            String locationName = parts[3].trim();
+
+            return "Slot " + slot + ": " + playerName + " | " + currentGold + " Gold | " + locationName;
+        } catch (Exception e) {
+            return "Slot " + slot + ": [Corrupted Save]";
+        } finally {
+            if (scanner != null) {
+                scanner.close();
+            }
+        }
+    }
+
+    // Deletes the save file for the given slot using File.delete()
+    public boolean deleteSlot(int slot) {
+        File file = new File(getSlotFilePath(slot));
+        if (!file.exists()) {
+            return false;
+        }
+        return file.delete();
+    }
+
     // Save Player state to a plain text comma-separated file using FileWriter
     public boolean savePlayer(Player player, String filePath) {
         if (player == null || filePath == null) {
@@ -30,7 +85,8 @@ public class SaveManager {
 
             writer = new FileWriter(file);
 
-            // Line 1: Player basic info (name,currentGold,totalGoldEarned,currentLocationName)
+            // Line 1: Player basic info
+            // (name,currentGold,totalGoldEarned,currentLocationName)
             writer.write(player.getName() + ","
                     + player.getCurrentGold() + ","
                     + player.getTotalGoldEarned() + ","
@@ -44,7 +100,8 @@ public class SaveManager {
                     + rod.getWeightMultiplier() + ","
                     + rod.getUpgradeCost() + "\n");
 
-            // Line 3: Number of fish in inventory (same count-first pattern as location.txt)
+            // Line 3: Number of fish in inventory (same count-first pattern as
+            // location.txt)
             List<Fish> inventory = player.getInventory();
             writer.write(inventory.size() + "\n");
 

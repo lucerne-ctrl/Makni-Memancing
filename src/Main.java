@@ -18,7 +18,6 @@ public class Main {
 
     private static final String LOCATION_FILE_PATH = "resources/location.txt";
     private static final String FISH_FILE_PATH = "resources/fish.txt";
-    private static final String SAVE_FILE_PATH = "data/save.txt";
 
     public static void main(String[] args) {
         // Initialize UI, input helper, and core game services
@@ -39,24 +38,55 @@ public class Main {
         // Show welcome banner
         gameUI.displayWelcomeBanner();
 
-        // Load existing Player from SaveManager, or create a new Player
-        Player player = saveManager.loadPlayer(SAVE_FILE_PATH);
-        if (player != null) {
-            System.out.println("Welcome back, " + player.getName() + "! Your saved game has been loaded.");
-            fishingEngine.sortInventoryByGoldDescending(player.getInventory());
-        } else {
-            System.out.println("No saved game found. Let's start a new Makni Memancing game!");
-            String playerName = readValidPlayerName(inputHelper);
-            player = new Player(playerName);
+        // Startup Save Slot selection loop (1-3: Play, 4: Delete Save, 0: Exit)
+        Player player = null;
+        int selectedSlot = -1;
+        String activeSavePath = null;
 
-            // Make sure starting location exists on the loaded map
-            Location startLocation = worldMap.getLocationByName(player.getCurrentLocationName());
-            if (startLocation == null && worldMap.getLocationByIndex(0) != null) {
-                player.setCurrentLocation(worldMap.getLocationByIndex(0));
+        while (player == null) {
+            gameUI.displaySaveSlots(saveManager);
+            int menuChoice = inputHelper.readInt("Choose an option (0-4): ", 0, 4);
+
+            if (menuChoice == 0) {
+                System.out.println("Thank you for playing Makni Memancing! See you next time!");
+                inputHelper.close();
+                return;
+            } else if (menuChoice == 4) {
+                handleDeleteSaveSlot(saveManager, inputHelper);
+            } else {
+                selectedSlot = menuChoice;
+                activeSavePath = saveManager.getSlotFilePath(selectedSlot);
+
+                if (saveManager.slotExists(selectedSlot)) {
+                    System.out.println("Slot " + selectedSlot + " contains a saved game.");
+                    System.out.println("  1. Load Save");
+                    System.out.println("  2. Start New Game (Overwrite Slot " + selectedSlot + ")");
+                    int slotAction = inputHelper.readInt("Choose an option (1-2): ", 1, 2);
+
+                    if (slotAction == 1) {
+                        player = saveManager.loadPlayer(activeSavePath);
+                        if (player != null) {
+                            System.out.println("Welcome back, " + player.getName()
+                                    + "! Your saved game from Slot " + selectedSlot + " has been loaded.");
+                            fishingEngine.sortInventoryByGoldDescending(player.getInventory());
+                        } else {
+                            System.out.println("Could not load save data. Starting a new game in Slot "
+                                    + selectedSlot + ".");
+                            player = createNewPlayer(inputHelper, worldMap);
+                            autoSave(saveManager, player, activeSavePath, selectedSlot);
+                        }
+                    } else {
+                        System.out.println("Starting a new game in Slot " + selectedSlot + "...");
+                        player = createNewPlayer(inputHelper, worldMap);
+                        autoSave(saveManager, player, activeSavePath, selectedSlot);
+                    }
+                } else {
+                    System.out.println("Slot " + selectedSlot
+                            + " is empty. Let's start a new Makni Memancing game!");
+                    player = createNewPlayer(inputHelper, worldMap);
+                    autoSave(saveManager, player, activeSavePath, selectedSlot);
+                }
             }
-
-            System.out.println("Welcome, " + player.getName() + "! You start your journey in "
-                    + player.getCurrentLocationName() + ".");
         }
 
         // Main game loop
@@ -72,6 +102,9 @@ public class Main {
                     // Fish at the player's current location
                     Fish caughtFish = fishingEngine.catchFish(player, availableFish);
                     gameUI.displayCatchResult(caughtFish);
+                    if (caughtFish != null) {
+                        autoSave(saveManager, player, activeSavePath, selectedSlot);
+                    }
                     break;
 
                 case 2:
@@ -81,19 +114,22 @@ public class Main {
 
                 case 3:
                     // Open shop menu (sell fish or upgrade rod)
-                    handleShopMenu(player, shopService, gameUI, inputHelper);
+                    handleShopMenu(player, shopService, gameUI, inputHelper,
+                            saveManager, activeSavePath, selectedSlot);
                     break;
 
                 case 4:
                     // Open travel menu (travel to reachable islands)
-                    handleTravelMenu(player, worldMap, travelManager, gameUI, inputHelper);
+                    handleTravelMenu(player, worldMap, travelManager, gameUI, inputHelper,
+                            saveManager, activeSavePath, selectedSlot);
                     break;
 
                 case 5:
                     // Save player progress and exit
-                    boolean saved = saveManager.savePlayer(player, SAVE_FILE_PATH);
+                    boolean saved = saveManager.savePlayer(player, activeSavePath);
                     if (saved) {
-                        System.out.println("Game progress saved successfully to " + SAVE_FILE_PATH + ".");
+                        System.out.println("Game progress saved successfully to Slot " + selectedSlot
+                                + " (" + activeSavePath + ").");
                     } else {
                         System.out.println("Warning: Could not save game progress.");
                     }
@@ -110,6 +146,62 @@ public class Main {
         inputHelper.close();
     }
 
+    // Handles deleting an existing save slot with double confirmation
+    private static void handleDeleteSaveSlot(SaveManager saveManager, InputHelper inputHelper) {
+        int slotToDelete = inputHelper.readInt(
+                "Choose a save slot to delete (1-3, 0 to cancel): ", 0, 3);
+        if (slotToDelete == 0) {
+            System.out.println("Delete cancelled.");
+            return;
+        }
+
+        if (!saveManager.slotExists(slotToDelete)) {
+            System.out.println("Slot " + slotToDelete + " is already empty.");
+            return;
+        }
+
+        boolean confirmed = inputHelper.doubleConfirm(
+                "Are you sure you want to delete Slot " + slotToDelete + "? (Y/N): ",
+                "This cannot be undone. Confirm delete Slot " + slotToDelete + "? (Y/N): ");
+
+        if (confirmed) {
+            boolean deleted = saveManager.deleteSlot(slotToDelete);
+            if (deleted) {
+                System.out.println("Slot " + slotToDelete + " has been deleted.");
+            } else {
+                System.out.println("Error: Could not delete Slot " + slotToDelete + ".");
+            }
+        } else {
+            System.out.println("Delete cancelled.");
+        }
+    }
+
+    // Creates a new Player and sets a valid starting location on the map
+    private static Player createNewPlayer(InputHelper inputHelper, WorldMap worldMap) {
+        String playerName = readValidPlayerName(inputHelper);
+        Player player = new Player(playerName);
+
+        // Make sure starting location exists on the loaded map
+        Location startLocation = worldMap.getLocationByName(player.getCurrentLocationName());
+        if (startLocation == null && worldMap.getLocationByIndex(0) != null) {
+            player.setCurrentLocation(worldMap.getLocationByIndex(0));
+        }
+
+        System.out.println("Welcome, " + player.getName() + "! You start your journey in "
+                + player.getCurrentLocationName() + ".");
+        return player;
+    }
+
+    // Automatically saves the player's progress to the active save slot
+    private static void autoSave(SaveManager saveManager, Player player, String activeSavePath, int activeSlot) {
+        boolean saved = saveManager.savePlayer(player, activeSavePath);
+        if (saved) {
+            System.out.println("[Auto-saved to Slot " + activeSlot + "]");
+        } else {
+            System.out.println("[Warning: Could not auto-save to Slot " + activeSlot + "]");
+        }
+    }
+
     // Reads a player name without commas so CSV save data stays valid
     private static String readValidPlayerName(InputHelper inputHelper) {
         while (true) {
@@ -124,7 +216,8 @@ public class Main {
 
     // Handles the Shop sub-menu loop
     private static void handleShopMenu(Player player, ShopService shopService,
-            GameUI gameUI, InputHelper inputHelper) {
+            GameUI gameUI, InputHelper inputHelper,
+            SaveManager saveManager, String activeSavePath, int activeSlot) {
         boolean inShop = true;
         while (inShop) {
             gameUI.displayShopMenu(player, shopService);
@@ -140,17 +233,36 @@ public class Main {
                         int fishChoice = inputHelper.readInt(
                                 "Enter fish number to sell (0 to cancel): ", 0, inventory.size());
                         if (fishChoice > 0) {
-                            shopService.sellFish(player, fishChoice - 1);
+                            int earned = shopService.sellFish(player, fishChoice - 1);
+                            if (earned > 0) {
+                                autoSave(saveManager, player, activeSavePath, activeSlot);
+                            }
                         }
                     }
                     break;
 
                 case 2:
-                    shopService.sellAllFish(player);
+                    if (player.getInventory().isEmpty()) {
+                        System.out.println("Your inventory is empty. Nothing to sell.");
+                    } else {
+                        boolean confirmed = inputHelper.confirmYesNo(
+                                "Sell ALL fish in your inventory? (Y/N): ");
+                        if (confirmed) {
+                            int totalEarned = shopService.sellAllFish(player);
+                            if (totalEarned > 0) {
+                                autoSave(saveManager, player, activeSavePath, activeSlot);
+                            }
+                        } else {
+                            System.out.println("Sell all cancelled.");
+                        }
+                    }
                     break;
 
                 case 3:
-                    shopService.upgradeRod(player);
+                    boolean upgraded = shopService.upgradeRod(player);
+                    if (upgraded) {
+                        autoSave(saveManager, player, activeSavePath, activeSlot);
+                    }
                     break;
 
                 case 0:
@@ -166,7 +278,8 @@ public class Main {
 
     // Handles the Travel sub-menu
     private static void handleTravelMenu(Player player, WorldMap worldMap, TravelManager travelManager,
-            GameUI gameUI, InputHelper inputHelper) {
+            GameUI gameUI, InputHelper inputHelper,
+            SaveManager saveManager, String activeSavePath, int activeSlot) {
         Location currentLocation = worldMap.getLocationByName(player.getCurrentLocationName());
         if (currentLocation == null) {
             System.out.println("Error: Current location was not found on the map.");
@@ -195,7 +308,10 @@ public class Main {
 
         if (travelChoice > 0) {
             Location selectedDestination = destinations.get(travelChoice - 1);
-            travelManager.travel(player, selectedDestination);
+            boolean traveled = travelManager.travel(player, selectedDestination);
+            if (traveled) {
+                autoSave(saveManager, player, activeSavePath, activeSlot);
+            }
         }
     }
 }

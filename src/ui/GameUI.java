@@ -9,6 +9,7 @@ import src.model.FishingRod;
 import src.model.Location;
 import src.model.Player;
 import src.service.ShopService;
+import src.storage.SaveManager;
 
 public class GameUI {
 
@@ -17,6 +18,20 @@ public class GameUI {
         System.out.println("============================================================");
         System.out.println("                      MAKNI MEMANCING                       ");
         System.out.println("       Cast your line, explore islands, earn gold!          ");
+        System.out.println("============================================================");
+    }
+
+    // Displays the Save Slot selection screen (Slots 1 to 3, Delete option, Exit option)
+    public void displaySaveSlots(SaveManager saveManager) {
+        System.out.println();
+        System.out.println("======================== SAVE SLOTS ========================");
+        for (int slot = 1; slot <= 3; slot++) {
+            System.out.println("  " + saveManager.getSlotSummary(slot));
+        }
+        System.out.println("------------------------------------------------------------");
+        System.out.println("  1-3. Choose a save slot (1-3)");
+        System.out.println("  4. Delete a Save File");
+        System.out.println("  0. Exit");
         System.out.println("============================================================");
     }
 
