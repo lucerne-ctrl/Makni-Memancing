@@ -20,6 +20,9 @@ public class Main {
     private static final String FISH_FILE_PATH = "resources/fish.txt";
 
     public static void main(String[] args) {
+        // Initialize JLine terminal for raw-mode interactive UI
+        InputHelper.initTerminal();
+
         // Initialize UI, input helper, and core game services
         GameUI gameUI = new GameUI();
         InputHelper inputHelper = new InputHelper();
@@ -48,6 +51,7 @@ public class Main {
 
             if (menuChoice == 0) {
                 System.out.println("Thank you for playing Makni Memancing! See you next time!");
+                InputHelper.closeTerminal();
                 inputHelper.close();
                 return;
             } else if (menuChoice == 4) {
@@ -102,13 +106,18 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    // Fish at the player's current location
+                    // Fish at the player's current location (roll catch first so animation matches
+                    // rarity)
+                    GameUI.clearScreen();
                     Fish caughtFish = fishingEngine.catchFish(player, availableFish);
+                    if (caughtFish != null) {
+                        GameUI.playFishingAnimation(caughtFish.getRarity());
+                    }
                     gameUI.displayCatchResult(caughtFish);
                     if (caughtFish != null) {
                         autoSave(saveManager, player, activeSavePath, selectedSlot);
                     }
-                    InputHelper.pressEnterToContinue();
+                    InputHelper.pressEnterToContinueAfterDelay(1000);
                     break;
 
                 case 2:
@@ -151,6 +160,7 @@ public class Main {
             }
         }
 
+        InputHelper.closeTerminal();
         inputHelper.close();
     }
 

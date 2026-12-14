@@ -1,6 +1,11 @@
 package src.ui;
 
+import java.io.IOException;
 import java.util.List;
+
+import org.jline.terminal.Attributes;
+import org.jline.terminal.Terminal;
+import org.jline.utils.NonBlockingReader;
 
 import src.graph.TravelManager;
 import src.graph.WorldMap;
@@ -8,16 +13,15 @@ import src.model.Fish;
 import src.model.FishingRod;
 import src.model.Location;
 import src.model.Player;
+import src.model.Rarity;
 import src.service.ShopService;
 import src.storage.SaveManager;
 
 public class GameUI {
 
-    // Clears the terminal screen using ANSI escape codes.
-    // Note: If ANSI codes do not render in an older IDE console,
-    // you can replace this with a for-loop that prints 50 blank lines.
+    // Clears both the visible terminal screen and scrollback history using ANSI escape codes.
     public static void clearScreen() {
-        System.out.print("\033[H\033[2J");
+        System.out.print("\033[H\033[2J\033[3J");
         System.out.flush();
     }
 
@@ -29,7 +33,8 @@ public class GameUI {
         System.out.println("============================================================");
     }
 
-    // Displays the Save Slot selection screen (Slots 1 to 3, Delete option, Exit option)
+    // Displays the Save Slot selection screen (Slots 1 to 3, Delete option, Exit
+    // option)
     public void displaySaveSlots(SaveManager saveManager) {
         System.out.println();
         System.out.println("======================== SAVE SLOTS ========================");
@@ -67,6 +72,157 @@ public class GameUI {
         System.out.println("  4. Travel");
         System.out.println("  5. Save & Exit");
         System.out.println("------------------------------------------------------------");
+    }
+
+    // Plays an interactive 2-phase fishing animation using JLine raw mode.
+    // Reeling difficulty and bite hint scale with the caught fish's Rarity.
+    public static void playFishingAnimation(Rarity rarity) {
+        Terminal terminal = InputHelper.getTerminal();
+        if (terminal == null) {
+            return;
+        }
+
+        // Set reeling speed and bite hint based on fish rarity
+        int passiveGain = 5;
+        int spaceBoost = 25;
+        String biteMessage = "A light tug! Press [SPACE] to reel it in!";
+
+        if (rarity != null) {
+            switch (rarity) {
+                case COMMON:
+                    passiveGain = 5;
+                    spaceBoost = 25;
+                    biteMessage = "A light tug! Press [SPACE] to reel it in!";
+                    break;
+                case UNCOMMON:
+                    passiveGain = 4;
+                    spaceBoost = 18;
+                    biteMessage = "Something bit! Press [SPACE] to reel it in!";
+                    break;
+                case RARE:
+                    passiveGain = 3;
+                    spaceBoost = 12;
+                    biteMessage = "A strong pull! Mash [SPACE] to reel it in!";
+                    break;
+                case LEGENDARY:
+                default:
+                    passiveGain = 1;
+                    spaceBoost = 6;
+                    biteMessage = "MASSIVE BITE! THE LINE IS STRAINING — MASH [SPACE]!";
+                    break;
+            }
+        }
+
+        String[] waveFrames = {
+                "~ ~ ~ [o] ~ ~ ~ Waiting for a bite .    ",
+                " ~ ~ ~ [o] ~ ~ ~ Waiting for a bite ..  ",
+                "~ ~ ~ [o] ~ ~ ~ Waiting for a bite ...  ",
+                " ~ ~ ~ [o] ~ ~ ~ Waiting for a bite ....",
+                "~ ~ ~ [o] ~ ~ ~ Waiting for a bite .    ",
+                "~ ~ ~ [!] ~ ~ ~ Something is nibbling!  "
+        };
+
+        Attributes originalAttributes = terminal.enterRawMode();
+        NonBlockingReader reader = terminal.reader();
+
+        try {
+            // Phase 1: Casting the line (~0.6s)
+            System.out.print("========================= FISHING ==========================\r\n");
+            System.out.print(" Casting your line");
+            System.out.flush();
+            for (int i = 0; i < 3; i++) {
+                Thread.sleep(200);
+                System.out.print(".");
+                System.out.flush();
+                InputHelper.drainJLineBuffer(reader);
+            }
+            System.out.print(" Splash!\r\n");
+            System.out.flush();
+
+            // Phase 1: Waiting for a bite (~2.4s, total Phase 1 ~3.0s)
+            for (int i = 0; i < waveFrames.length; i++) {
+                System.out.print("\r " + waveFrames[i]);
+                System.out.flush();
+                Thread.sleep(400);
+                InputHelper.drainJLineBuffer(reader);
+            }
+            System.out.print("\r\n");
+
+            // Discard any early keypresses right before Phase 2 starts
+            InputHelper.drainJLineBuffer(reader);
+
+            // Phase 2: Interactive Reeling Progress Bar (Press SPACE)
+            System.out.print(" " + biteMessage + "\r\n");
+            System.out.flush();
+
+            int progress = 0;
+            System.out.print("\r " + buildProgressBar(progress) + "   ");
+            System.out.flush();
+
+            while (progress < 100) {
+                int key = reader.read(150);
+
+                if (key == ' ') {
+                    progress = progress + spaceBoost;
+                } else if (key == NonBlockingReader.READ_EXPIRED) {
+                    progress = progress + passiveGain;
+                } else if (key == NonBlockingReader.EOF) {
+                    Thread.sleep(150);
+                    progress = progress + passiveGain;
+                }
+
+                if (progress > 100) {
+                    progress = 100;
+                }
+
+                if (progress < 100) {
+                    System.out.print("\r " + buildProgressBar(progress) + "   ");
+                    System.out.flush();
+                }
+            }
+
+            System.out.print("\r " + buildProgressBar(100) + " - Caught!\r\n");
+            System.out.print("============================================================\r\n");
+            System.out.flush();
+
+            // Brief pause and drain leftover Spacebar presses so next prompt is not skipped
+            Thread.sleep(600);
+            InputHelper.drainJLineBuffer(reader);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (IOException e) {
+            System.out.print("\r\nFishing animation interrupted.\r\n");
+            System.out.flush();
+        } finally {
+            // ALWAYS restore original terminal attributes so normal Scanner input keeps
+            // working
+            if (originalAttributes != null) {
+                terminal.setAttributes(originalAttributes);
+            }
+        }
+    }
+
+    // Builds a 20-character progress bar string for the reeling phase
+    private static String buildProgressBar(int progress) {
+        int clamped = progress;
+        if (clamped < 0) {
+            clamped = 0;
+        }
+        if (clamped > 100) {
+            clamped = 100;
+        }
+
+        int filledCount = clamped / 5;
+        String bar = "";
+        for (int i = 0; i < 20; i++) {
+            if (i < filledCount) {
+                bar = bar + "#";
+            } else {
+                bar = bar + "-";
+            }
+        }
+
+        return "Reeling: [" + bar + "] " + clamped + "%";
     }
 
     // Displays the result after casting a fishing line
@@ -158,9 +314,10 @@ public class GameUI {
         System.out.println("============================================================");
     }
 
-    // Displays reachable islands, shortest distance in meters, and travel fare in gold
+    // Displays reachable islands, shortest distance in meters, and travel fare in
+    // gold
     public void displayTravelMenu(Location currentLocation, List<Location> destinations,
-                                  WorldMap worldMap, TravelManager travelManager) {
+            WorldMap worldMap, TravelManager travelManager) {
         System.out.println();
         System.out.println("======================= TRAVEL MENU ========================");
         System.out.println(" Current Location: " + currentLocation.getName());
@@ -186,7 +343,8 @@ public class GameUI {
         System.out.println("============================================================");
     }
 
-    // Displays the end-of-session summary table comparing Current Gold vs. Total Gold Earned
+    // Displays the end-of-session summary table comparing Current Gold vs. Total
+    // Gold Earned
     public void displaySessionSummary(Player player) {
         FishingRod rod = player.getEquippedRod();
         String rodText = "None";

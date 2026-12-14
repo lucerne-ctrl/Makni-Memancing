@@ -6,6 +6,7 @@ target/
 
 # Java package archives & logs
 *.jar
+!lib/*.jar
 *.war
 *.ear
 hs_err_pid*
