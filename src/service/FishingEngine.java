@@ -26,7 +26,7 @@ public class FishingEngine {
     }
 
     // Main fishing method: catches a fish at the player's current location using their equipped rod,
-    // then inserts the caught fish into player's inventory sorted by goldValue descending.
+    // then appends the caught fish to player's inventory in catch order (assigning an auto-increment ID).
     public Fish catchFish(Player player, List<Fish> availableFish) {
         if (player == null || availableFish == null || availableFish.isEmpty()) {
             return null;
@@ -37,7 +37,7 @@ public class FishingEngine {
 
         Fish caughtFish = generateCatch(locationName, rod, availableFish);
         if (caughtFish != null) {
-            insertFishSorted(player.getInventory(), caughtFish);
+            player.addFish(caughtFish);
         }
 
         return caughtFish;

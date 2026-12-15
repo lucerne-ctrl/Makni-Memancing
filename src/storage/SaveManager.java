@@ -105,14 +105,15 @@ public class SaveManager {
             List<Fish> inventory = player.getInventory();
             writer.write(inventory.size() + "\n");
 
-            // Next N lines: Each fish (name,rarity,weight,goldValue,locationName)
+            // Next N lines: Each fish (name,rarity,weight,goldValue,locationName,id)
             for (int i = 0; i < inventory.size(); i++) {
                 Fish fish = inventory.get(i);
                 writer.write(fish.getName() + ","
                         + fish.getRarity().name() + ","
                         + fish.getWeight() + ","
                         + fish.getGoldValue() + ","
-                        + fish.getLocationName() + "\n");
+                        + fish.getLocationName() + ","
+                        + fish.getId() + "\n");
             }
 
             return true;
@@ -186,6 +187,13 @@ public class SaveManager {
                     String locationName = fishParts[4].trim();
 
                     Fish fish = new Fish(fishName, rarity, weight, goldValue, locationName);
+                    if (fishParts.length >= 6) {
+                        int fishId = Integer.parseInt(fishParts[5].trim());
+                        fish.setId(fishId);
+                    } else {
+                        // Backwards compatibility for older 5-column save files
+                        fish.setId(i + 1);
+                    }
                     inventory.add(fish);
                 }
             }

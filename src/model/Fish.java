@@ -1,6 +1,7 @@
 package src.model;
 
 public class Fish {
+    private int id;
     private String name;
     private Rarity rarity;
     private double weight;
@@ -34,6 +35,14 @@ public class Fish {
         this.baseGold = baseGold;
         this.weight = minWeight;
         this.goldValue = baseGold;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getName() {

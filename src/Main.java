@@ -68,7 +68,6 @@ public class Main {
                         if (player != null) {
                             System.out.println("Welcome back, " + player.getName()
                                     + "! Your saved game from Slot " + selectedSlot + " has been loaded.");
-                            fishingEngine.sortInventoryByGoldDescending(player.getInventory());
                         } else {
                             System.out.println("Could not load save data. Starting a new game in Slot "
                                     + selectedSlot + ".");
@@ -112,10 +111,9 @@ public class Main {
                     break;
 
                 case 2:
-                    // View player's fish inventory
-                    GameUI.clearScreen();
-                    gameUI.displayInventory(player.getInventory());
-                    InputHelper.pressEnterToContinue();
+                    // View and sort player's fish inventory
+                    handleInventoryMenu(player, gameUI, inputHelper,
+                            saveManager, activeSavePath, selectedSlot);
                     break;
 
                 case 3:
@@ -218,6 +216,57 @@ public class Main {
                 System.out.println("Name cannot contain commas (,). Please try again.");
             } else {
                 return name;
+            }
+        }
+    }
+
+    // Handles the Inventory sub-menu loop (view and sort caught fish)
+    private static void handleInventoryMenu(Player player, GameUI gameUI, InputHelper inputHelper,
+            SaveManager saveManager, String activeSavePath, int activeSlot) {
+        boolean inInventory = true;
+        String statusMessage = null;
+
+        while (inInventory) {
+            GameUI.clearScreen();
+            gameUI.displayInventory(player.getInventory(), player.getSortLabel());
+
+            if (statusMessage != null) {
+                System.out.println(" " + statusMessage);
+                System.out.println("----------------------------------------------------------------------");
+                statusMessage = null;
+            }
+
+            if (player.getInventory().isEmpty()) {
+                InputHelper.pressEnterToContinue();
+                return;
+            }
+
+            gameUI.displayInventoryMenu(player.getCurrentSortType());
+            int invChoice = inputHelper.readInt("Choose an option (0-4): ", 0, 4);
+
+            String chosenSort = null;
+            if (invChoice == 1) {
+                chosenSort = Player.SORT_CATCH_ORDER;
+            } else if (invChoice == 2) {
+                chosenSort = Player.SORT_RARITY;
+            } else if (invChoice == 3) {
+                chosenSort = Player.SORT_WEIGHT;
+            } else if (invChoice == 4) {
+                chosenSort = Player.SORT_VALUE;
+            } else if (invChoice == 0) {
+                inInventory = false;
+            } else {
+                statusMessage = "Invalid inventory option.";
+            }
+
+            if (chosenSort != null) {
+                player.applyInventorySort(chosenSort);
+                if (saveManager.savePlayer(player, activeSavePath)) {
+                    statusMessage = "Sorted by " + player.getSortLabel()
+                            + "! [Auto-saved to Slot " + activeSlot + "]";
+                } else {
+                    statusMessage = "Sorted by " + player.getSortLabel() + "!";
+                }
             }
         }
     }

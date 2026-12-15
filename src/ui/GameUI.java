@@ -89,8 +89,17 @@ public class GameUI {
 
     // Displays the player's fish inventory in a formatted table
     public void displayInventory(List<Fish> inventory) {
+        displayInventory(inventory, null);
+    }
+
+    // Displays the player's fish inventory with an optional active sort header
+    public void displayInventory(List<Fish> inventory, String sortLabel) {
         System.out.println();
         System.out.println("=========================== FISH INVENTORY ===========================");
+        if (sortLabel != null) {
+            System.out.println(" Sorted by: " + sortLabel);
+            System.out.println("----------------------------------------------------------------------");
+        }
 
         if (inventory == null || inventory.isEmpty()) {
             System.out.println(" Your inventory is currently empty. Go catch some fish!");
@@ -118,6 +127,29 @@ public class GameUI {
         System.out.println("----------------------------------------------------------------------");
         System.out.printf(" Total Fish: %d | Total Inventory Value: %d Gold%n", inventory.size(), totalValue);
         System.out.println("======================================================================");
+    }
+
+    // Displays the Inventory action menu with default Catch Order active
+    public void displayInventoryMenu() {
+        displayInventoryMenu(Player.SORT_CATCH_ORDER);
+    }
+
+    // Displays the Inventory sort menu, marking the currently active option
+    public void displayInventoryMenu(String currentSortType) {
+        System.out.println("Sort Inventory:");
+        System.out.println("  1. Catch Order" + getActiveSortTag(Player.SORT_CATCH_ORDER, currentSortType));
+        System.out.println("  2. Rarity" + getActiveSortTag(Player.SORT_RARITY, currentSortType));
+        System.out.println("  3. Weight" + getActiveSortTag(Player.SORT_WEIGHT, currentSortType));
+        System.out.println("  4. Value" + getActiveSortTag(Player.SORT_VALUE, currentSortType));
+        System.out.println("  0. Back to Main Menu");
+        System.out.println("----------------------------------------------------------------------");
+    }
+
+    private String getActiveSortTag(String optionType, String currentSortType) {
+        if (optionType.equals(currentSortType)) {
+            return " [Active - press again to reverse]";
+        }
+        return "";
     }
 
     // Displays the shop menu along with current rod upgrade info

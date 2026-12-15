@@ -4,12 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Player {
+    public static final String SORT_CATCH_ORDER = "CATCH_ORDER";
+    public static final String SORT_RARITY = "RARITY";
+    public static final String SORT_WEIGHT = "WEIGHT";
+    public static final String SORT_VALUE = "VALUE";
+
     private String name;
     private int currentGold;
     private int totalGoldEarned;
     private String currentLocationName;
     private FishingRod equippedRod;
     private List<Fish> inventory;
+    private int nextFishId;
+    private String currentSortType;
+    private boolean sortAscending;
 
     // Constructor for starting a new game
     public Player(String name) {
@@ -19,6 +27,9 @@ public class Player {
         this.currentLocationName = "Keputih";
         this.equippedRod = new FishingRod("Wooden Rod", 1, 0.0, 1.0, 100);
         this.inventory = new ArrayList<Fish>();
+        this.nextFishId = 1;
+        this.currentSortType = SORT_CATCH_ORDER;
+        this.sortAscending = true;
     }
 
     // Full constructor (useful when loading saved player data)
@@ -34,6 +45,9 @@ public class Player {
         } else {
             this.inventory = new ArrayList<Fish>();
         }
+        refreshNextFishId();
+        this.currentSortType = SORT_CATCH_ORDER;
+        this.sortAscending = true;
     }
 
     public String getName() {
@@ -101,6 +115,27 @@ public class Player {
         } else {
             this.inventory = new ArrayList<Fish>();
         }
+        refreshNextFishId();
+    }
+
+    // Ensures every fish in inventory has a valid ID and updates nextFishId
+    private void refreshNextFishId() {
+        int maxId = 0;
+        for (int i = 0; i < this.inventory.size(); i++) {
+            Fish fish = this.inventory.get(i);
+            if (fish != null && fish.getId() > maxId) {
+                maxId = fish.getId();
+            }
+        }
+        this.nextFishId = maxId + 1;
+
+        for (int i = 0; i < this.inventory.size(); i++) {
+            Fish fish = this.inventory.get(i);
+            if (fish != null && fish.getId() <= 0) {
+                fish.setId(this.nextFishId);
+                this.nextFishId = this.nextFishId + 1;
+            }
+        }
     }
 
     // Helper methods
@@ -121,6 +156,12 @@ public class Player {
 
     public void addFish(Fish fish) {
         if (fish != null) {
+            if (fish.getId() <= 0) {
+                fish.setId(this.nextFishId);
+                this.nextFishId = this.nextFishId + 1;
+            } else if (fish.getId() >= this.nextFishId) {
+                this.nextFishId = fish.getId() + 1;
+            }
             this.inventory.add(fish);
         }
     }
@@ -134,6 +175,199 @@ public class Player {
 
     public void clearInventory() {
         this.inventory.clear();
+    }
+
+    public String getCurrentSortType() {
+        return currentSortType;
+    }
+
+    public boolean isSortAscending() {
+        return sortAscending;
+    }
+
+    // Returns a readable label of the active sort criterion and direction
+    public String getSortLabel() {
+        String criterionName;
+        if (SORT_RARITY.equals(currentSortType)) {
+            criterionName = "Rarity";
+        } else if (SORT_WEIGHT.equals(currentSortType)) {
+            criterionName = "Weight";
+        } else if (SORT_VALUE.equals(currentSortType)) {
+            criterionName = "Value";
+        } else {
+            criterionName = "Catch Order";
+        }
+
+        if (sortAscending) {
+            return criterionName + " (Ascending ↑)";
+        } else {
+            return criterionName + " (Descending ↓)";
+        }
+    }
+
+    // Applies a sort choice: picking the same sort toggles Ascending/Descending;
+    // picking a different sort resets to its natural default direction.
+    public void applyInventorySort(String chosenSort) {
+        if (chosenSort == null) {
+            return;
+        }
+
+        if (chosenSort.equals(this.currentSortType)) {
+            this.sortAscending = !this.sortAscending;
+        } else {
+            this.currentSortType = chosenSort;
+            if (SORT_CATCH_ORDER.equals(chosenSort)) {
+                this.sortAscending = true;
+            } else {
+                this.sortAscending = false;
+            }
+        }
+
+        if (SORT_RARITY.equals(this.currentSortType)) {
+            sortInventoryByRarity(this.sortAscending);
+        } else if (SORT_WEIGHT.equals(this.currentSortType)) {
+            sortInventoryByWeight(this.sortAscending);
+        } else if (SORT_VALUE.equals(this.currentSortType)) {
+            sortInventoryByValue(this.sortAscending);
+        } else {
+            sortInventoryByCatchOrder(this.sortAscending);
+        }
+    }
+
+    // Sorts inventory by Rarity descending (default) using Insertion Sort
+    public void sortInventoryByRarity() {
+        this.currentSortType = SORT_RARITY;
+        this.sortAscending = false;
+        sortInventoryByRarity(false);
+    }
+
+    // Sorts inventory by Rarity in either ascending or descending order (stable Insertion Sort)
+    public void sortInventoryByRarity(boolean ascending) {
+        for (int i = 1; i < inventory.size(); i++) {
+            Fish key = inventory.get(i);
+            int j = i - 1;
+
+            while (j >= 0) {
+                int currentRank = inventory.get(j).getRarity().ordinal();
+                int keyRank = key.getRarity().ordinal();
+                boolean shouldShift;
+                if (ascending) {
+                    shouldShift = currentRank > keyRank;
+                } else {
+                    shouldShift = currentRank < keyRank;
+                }
+
+                if (shouldShift) {
+                    inventory.set(j + 1, inventory.get(j));
+                    j = j - 1;
+                } else {
+                    break;
+                }
+            }
+            inventory.set(j + 1, key);
+        }
+    }
+
+    // Sorts inventory by weight descending (default) using Insertion Sort
+    public void sortInventoryByWeight() {
+        this.currentSortType = SORT_WEIGHT;
+        this.sortAscending = false;
+        sortInventoryByWeight(false);
+    }
+
+    // Sorts inventory by weight in either ascending or descending order (stable Insertion Sort)
+    public void sortInventoryByWeight(boolean ascending) {
+        for (int i = 1; i < inventory.size(); i++) {
+            Fish key = inventory.get(i);
+            int j = i - 1;
+
+            while (j >= 0) {
+                double currentWeight = inventory.get(j).getWeight();
+                double keyWeight = key.getWeight();
+                boolean shouldShift;
+                if (ascending) {
+                    shouldShift = currentWeight > keyWeight;
+                } else {
+                    shouldShift = currentWeight < keyWeight;
+                }
+
+                if (shouldShift) {
+                    inventory.set(j + 1, inventory.get(j));
+                    j = j - 1;
+                } else {
+                    break;
+                }
+            }
+            inventory.set(j + 1, key);
+        }
+    }
+
+    // Sorts inventory by gold value descending (default) using Insertion Sort
+    public void sortInventoryByValue() {
+        this.currentSortType = SORT_VALUE;
+        this.sortAscending = false;
+        sortInventoryByValue(false);
+    }
+
+    // Sorts inventory by gold value in either ascending or descending order (stable Insertion Sort)
+    public void sortInventoryByValue(boolean ascending) {
+        for (int i = 1; i < inventory.size(); i++) {
+            Fish key = inventory.get(i);
+            int j = i - 1;
+
+            while (j >= 0) {
+                int currentValue = inventory.get(j).getGoldValue();
+                int keyValue = key.getGoldValue();
+                boolean shouldShift;
+                if (ascending) {
+                    shouldShift = currentValue > keyValue;
+                } else {
+                    shouldShift = currentValue < keyValue;
+                }
+
+                if (shouldShift) {
+                    inventory.set(j + 1, inventory.get(j));
+                    j = j - 1;
+                } else {
+                    break;
+                }
+            }
+            inventory.set(j + 1, key);
+        }
+    }
+
+    // Sorts inventory by catch order ascending (default) using Insertion Sort
+    public void sortInventoryByCatchOrder() {
+        this.currentSortType = SORT_CATCH_ORDER;
+        this.sortAscending = true;
+        sortInventoryByCatchOrder(true);
+    }
+
+    // Sorts inventory by catch order (Fish ID) in either ascending or descending order (stable Insertion Sort)
+    public void sortInventoryByCatchOrder(boolean ascending) {
+        for (int i = 1; i < inventory.size(); i++) {
+            Fish key = inventory.get(i);
+            int j = i - 1;
+
+            while (j >= 0) {
+                int currentId = inventory.get(j).getId();
+                int keyId = key.getId();
+                boolean shouldShift;
+                if (ascending) {
+                    shouldShift = currentId > keyId;
+                } else {
+                    shouldShift = currentId < keyId;
+                }
+
+                if (shouldShift) {
+                    inventory.set(j + 1, inventory.get(j));
+                    j = j - 1;
+                } else {
+                    break;
+                }
+            }
+            inventory.set(j + 1, key);
+        }
     }
 
     @Override
