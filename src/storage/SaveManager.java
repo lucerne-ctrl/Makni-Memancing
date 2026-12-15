@@ -12,21 +12,25 @@ import src.model.FishingRod;
 import src.model.Player;
 import src.model.Rarity;
 
+/**
+ * Mengelola persistensi (penyimpanan dan pemuatan) data pemain pada 3 slot simpanan
+ * serta pemuatan katalog spesies ikan dari berkas teks biasa (CSV) menggunakan
+ * {@link FileWriter} dan {@link Scanner} tanpa mekanisme Serializable.
+ */
 public class SaveManager {
 
-    // Returns the file path for a given save slot (1 to 3)
+    // Mengembalikan jalur berkas simpanan untuk slot tertentu (Slot 1 hingga 3)
     public String getSlotFilePath(int slot) {
         return "data/save_slot_" + slot + ".txt";
     }
 
-    // Checks whether a save file exists for the given slot
+    // Memeriksa apakah berkas simpanan untuk slot tertentu tersedia dan tidak kosong
     public boolean slotExists(int slot) {
         File file = new File(getSlotFilePath(slot));
         return file.exists() && file.length() > 0;
     }
 
-    // Reads Line 1 of the slot file to build a short preview, or "[Empty]" if not
-    // found
+    // Membaca Baris 1 berkas slot untuk menampilkan ringkasan singkat, atau "[Empty]" jika kosong
     public String getSlotSummary(int slot) {
         if (!slotExists(slot)) {
             return "Slot " + slot + ": [Empty]";
@@ -60,7 +64,7 @@ public class SaveManager {
         }
     }
 
-    // Deletes the save file for the given slot using File.delete()
+    // Menghapus berkas simpanan untuk slot tertentu menggunakan File.delete()
     public boolean deleteSlot(int slot) {
         File file = new File(getSlotFilePath(slot));
         if (!file.exists()) {
@@ -69,7 +73,10 @@ public class SaveManager {
         return file.delete();
     }
 
-    // Save Player state to a plain text comma-separated file using FileWriter
+    /**
+     * Menyimpan seluruh status Player (profil, joran, jumlah ikan, dan daftar inventaris
+     * beserta ID urutan tangkap) ke berkas teks CSV menggunakan FileWriter.
+     */
     public boolean savePlayer(Player player, String filePath) {
         if (player == null || filePath == null) {
             return false;
@@ -85,14 +92,13 @@ public class SaveManager {
 
             writer = new FileWriter(file);
 
-            // Line 1: Player basic info
-            // (name,currentGold,totalGoldEarned,currentLocationName)
+            // Baris 1: Informasi dasar pemain (name,currentGold,totalGoldEarned,currentLocationName)
             writer.write(player.getName() + ","
                     + player.getCurrentGold() + ","
                     + player.getTotalGoldEarned() + ","
                     + player.getCurrentLocationName() + "\n");
 
-            // Line 2: Equipped rod info (name,level,luckBonus,weightMultiplier,upgradeCost)
+            // Baris 2: Informasi joran terpasang (name,level,luckBonus,weightMultiplier,upgradeCost)
             FishingRod rod = player.getEquippedRod();
             writer.write(rod.getName() + ","
                     + rod.getLevel() + ","
@@ -100,12 +106,11 @@ public class SaveManager {
                     + rod.getWeightMultiplier() + ","
                     + rod.getUpgradeCost() + "\n");
 
-            // Line 3: Number of fish in inventory (same count-first pattern as
-            // location.txt)
+            // Baris 3: Jumlah ikan di inventaris (mengikuti pola jumlah-di-awal seperti location.txt)
             List<Fish> inventory = player.getInventory();
             writer.write(inventory.size() + "\n");
 
-            // Next N lines: Each fish (name,rarity,weight,goldValue,locationName,id)
+            // N baris berikutnya: Setiap ikan (name,rarity,weight,goldValue,locationName,id)
             for (int i = 0; i < inventory.size(); i++) {
                 Fish fish = inventory.get(i);
                 writer.write(fish.getName() + ","
@@ -131,7 +136,11 @@ public class SaveManager {
         }
     }
 
-    // Load Player state from a plain text comma-separated file using Scanner
+    /**
+     * Memuat kembali objek Player dari berkas simpanan teks CSV menggunakan Scanner.
+     * Mendukung kompatibilitas mundur terhadap berkas simpanan lama berformat 5 kolom
+     * (tanpa kolom ID urutan tangkap) dengan menetapkan ID cadangan berdasarkan nomor baris.
+     */
     public Player loadPlayer(String filePath) {
         if (filePath == null) {
             return null;
@@ -146,7 +155,7 @@ public class SaveManager {
         try {
             scanner = new Scanner(file);
 
-            // Line 1: Player basic info
+            // Baris 1: Informasi dasar pemain
             if (!scanner.hasNextLine()) {
                 return null;
             }
@@ -156,7 +165,7 @@ public class SaveManager {
             int totalGoldEarned = Integer.parseInt(playerParts[2].trim());
             String currentLocationName = playerParts[3].trim();
 
-            // Line 2: Equipped rod info
+            // Baris 2: Informasi joran terpasang
             if (!scanner.hasNextLine()) {
                 return null;
             }
@@ -168,12 +177,12 @@ public class SaveManager {
             int upgradeCost = Integer.parseInt(rodParts[4].trim());
             FishingRod equippedRod = new FishingRod(rodName, rodLevel, luckBonus, weightMultiplier, upgradeCost);
 
-            // Line 3: Fish inventory count
+            // Baris 3: Jumlah ikan dalam inventaris
             List<Fish> inventory = new ArrayList<Fish>();
             if (scanner.hasNextLine()) {
                 int fishCount = Integer.parseInt(scanner.nextLine().trim());
 
-                // Next N lines: Caught fish records
+                // N baris berikutnya: Data setiap ikan hasil tangkapan
                 for (int i = 0; i < fishCount && scanner.hasNextLine(); i++) {
                     String line = scanner.nextLine().trim();
                     if (line.isEmpty()) {
@@ -191,7 +200,7 @@ public class SaveManager {
                         int fishId = Integer.parseInt(fishParts[5].trim());
                         fish.setId(fishId);
                     } else {
-                        // Backwards compatibility for older 5-column save files
+                        // Kompatibilitas mundur untuk berkas simpanan lama berformat 5 kolom
                         fish.setId(i + 1);
                     }
                     inventory.add(fish);
@@ -209,10 +218,12 @@ public class SaveManager {
         }
     }
 
-    // Load available fish species from resources/fish.txt using Scanner
-    // File format (matches location.txt count-first style):
-    // Line 1: N (number of fish species)
-    // Next N lines: LocationName,FishName,Rarity,MinWeight,MaxWeight,BaseGold
+    /**
+     * Memuat seluruh daftar spesies ikan dari berkas resources/fish.txt menggunakan Scanner.
+     * Format berkas (mengikuti pola jumlah-di-awal seperti location.txt):
+     * Baris 1: N (jumlah total spesies ikan)
+     * N baris berikutnya: NamaLokasi,NamaIkan,Rarity,BeratMin,BeratMaks,BaseGold
+     */
     public List<Fish> loadFishSpecies(String filePath) {
         List<Fish> speciesList = new ArrayList<Fish>();
         if (filePath == null) {
@@ -233,7 +244,7 @@ public class SaveManager {
                 return speciesList;
             }
 
-            // Read total count on the first line (same style as resources/location.txt)
+            // Baca jumlah total spesies pada baris pertama (gaya seragam dengan resources/location.txt)
             int count = Integer.parseInt(scanner.nextLine().trim());
 
             for (int i = 0; i < count && scanner.hasNextLine(); i++) {

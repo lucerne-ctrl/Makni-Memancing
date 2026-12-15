@@ -14,28 +14,34 @@ import src.storage.SaveManager;
 import src.ui.GameUI;
 import src.ui.InputHelper;
 
+/**
+ * Titik masuk utama (entry point) aplikasi terminal "Makni Memancing".
+ * Mengintegrasikan seluruh modul: graf peta pulau ({@link WorldMap}, {@link TravelManager}),
+ * mekanika memancing dan toko ({@link FishingEngine}, {@link ShopService}), persistensi
+ * 3 slot simpanan dengan auto-save ({@link SaveManager}), serta antarmuka terminal ({@link GameUI}, {@link InputHelper}).
+ */
 public class Main {
 
     private static final String LOCATION_FILE_PATH = "resources/location.txt";
     private static final String FISH_FILE_PATH = "resources/fish.txt";
 
     public static void main(String[] args) {
-        // Initialize UI, input helper, and core game services
+        // Inisialisasi antarmuka UI, pembantu input, dan seluruh layanan inti permainan
         GameUI gameUI = new GameUI();
         InputHelper inputHelper = new InputHelper();
         SaveManager saveManager = new SaveManager();
         FishingEngine fishingEngine = new FishingEngine();
         ShopService shopService = new ShopService();
 
-        // Initialize WorldMap from resources/location.txt
+        // Bangun graf peta dunia (Adjacency List) dari berkas resources/location.txt
         WorldMap worldMap = new WorldMap();
         worldMap.loadFromFile(LOCATION_FILE_PATH);
         TravelManager travelManager = new TravelManager(worldMap);
 
-        // Load available fish species from resources/fish.txt
+        // Muat katalog spesies ikan dari berkas resources/fish.txt
         List<Fish> availableFish = saveManager.loadFishSpecies(FISH_FILE_PATH);
 
-        // Startup Save Slot selection loop (1-3: Play, 4: Delete Save, 0: Exit)
+        // Loop menu awal pemilihan Slot Simpanan (1-3: Main, 4: Hapus Simpanan, 0: Keluar)
         Player player = null;
         int selectedSlot = -1;
         String activeSavePath = null;
@@ -90,7 +96,7 @@ public class Main {
             }
         }
 
-        // Main game loop
+        // Loop utama permainan
         boolean isRunning = true;
         while (isRunning) {
             GameUI.clearScreen();
@@ -101,7 +107,7 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    // Fish at the player's current location
+                    // Memancing di lokasi pulau pemain saat ini
                     Fish caughtFish = fishingEngine.catchFish(player, availableFish);
                     gameUI.displayCatchResult(caughtFish);
                     if (caughtFish != null) {
@@ -111,25 +117,25 @@ public class Main {
                     break;
 
                 case 2:
-                    // View and sort player's fish inventory
+                    // Melihat dan mengurutkan inventaris ikan (Insertion Sort)
                     handleInventoryMenu(player, gameUI, inputHelper,
                             saveManager, activeSavePath, selectedSlot);
                     break;
 
                 case 3:
-                    // Open shop menu (sell fish or upgrade rod)
+                    // Membuka menu Toko (jual ikan atau upgrade joran)
                     handleShopMenu(player, shopService, gameUI, inputHelper,
                             saveManager, activeSavePath, selectedSlot);
                     break;
 
                 case 4:
-                    // Open travel menu (travel to reachable islands)
+                    // Membuka menu Perjalanan (navigasi pulau menggunakan BFS & Algoritma Dijkstra)
                     handleTravelMenu(player, worldMap, travelManager, gameUI, inputHelper,
                             saveManager, activeSavePath, selectedSlot);
                     break;
 
                 case 5:
-                    // Save player progress and exit
+                    // Simpan progres permainan ke slot aktif lalu keluar
                     GameUI.clearScreen();
                     boolean saved = saveManager.savePlayer(player, activeSavePath);
                     if (saved) {
@@ -152,7 +158,7 @@ public class Main {
         inputHelper.close();
     }
 
-    // Handles deleting an existing save slot with double confirmation
+    // Menangani penghapusan slot simpanan dengan konfirmasi ganda (double confirmation)
     private static void handleDeleteSaveSlot(SaveManager saveManager, InputHelper inputHelper) {
         int slotToDelete = inputHelper.readInt(
                 "Choose a save slot to delete (1-3, 0 to cancel): ", 0, 3);
@@ -182,12 +188,12 @@ public class Main {
         }
     }
 
-    // Creates a new Player and sets a valid starting location on the map
+    // Membuat objek Player baru dan memastikan lokasi awalnya terdaftar pada graf peta
     private static Player createNewPlayer(InputHelper inputHelper, WorldMap worldMap) {
         String playerName = readValidPlayerName(inputHelper);
         Player player = new Player(playerName);
 
-        // Make sure starting location exists on the loaded map
+        // Pastikan lokasi awal tersedia di dalam graf WorldMap yang dimuat
         Location startLocation = worldMap.getLocationByName(player.getCurrentLocationName());
         if (startLocation == null && worldMap.getLocationByIndex(0) != null) {
             player.setCurrentLocation(worldMap.getLocationByIndex(0));
@@ -198,7 +204,7 @@ public class Main {
         return player;
     }
 
-    // Automatically saves the player's progress to the active save slot
+    // Menyimpan progres pemain secara otomatis ke slot aktif setelah aksi penting
     private static void autoSave(SaveManager saveManager, Player player, String activeSavePath, int activeSlot) {
         boolean saved = saveManager.savePlayer(player, activeSavePath);
         if (saved) {
@@ -208,7 +214,7 @@ public class Main {
         }
     }
 
-    // Reads a player name without commas so CSV save data stays valid
+    // Membaca nama pemain tanpa tanda koma agar format berkas CSV tetap valid
     private static String readValidPlayerName(InputHelper inputHelper) {
         while (true) {
             String name = inputHelper.readString("Enter your angler name: ");
@@ -220,7 +226,7 @@ public class Main {
         }
     }
 
-    // Handles the Inventory sub-menu loop (view and sort caught fish)
+    // Menangani sub-menu Inventaris (melihat dan mengurutkan ikan dengan Insertion Sort + toggle arah)
     private static void handleInventoryMenu(Player player, GameUI gameUI, InputHelper inputHelper,
             SaveManager saveManager, String activeSavePath, int activeSlot) {
         boolean inInventory = true;
@@ -271,7 +277,7 @@ public class Main {
         }
     }
 
-    // Handles the Shop sub-menu loop
+    // Menangani loop sub-menu Toko (jual satu ikan, jual semua ikan, dan upgrade joran)
     private static void handleShopMenu(Player player, ShopService shopService,
             GameUI gameUI, InputHelper inputHelper,
             SaveManager saveManager, String activeSavePath, int activeSlot) {
@@ -340,7 +346,7 @@ public class Main {
         }
     }
 
-    // Handles the Travel sub-menu
+    // Menangani sub-menu Perjalanan: menampilkan pulau terjangkau (BFS) beserta jarak/tarif (Dijkstra)
     private static void handleTravelMenu(Player player, WorldMap worldMap, TravelManager travelManager,
             GameUI gameUI, InputHelper inputHelper,
             SaveManager saveManager, String activeSavePath, int activeSlot) {
@@ -353,10 +359,11 @@ public class Main {
             return;
         }
 
+        // Ambil seluruh pulau yang dapat dijangkau dari simpul lokasi saat ini melalui BFS
         List<Location> reachable = worldMap.getReachableLocations(currentLocation);
         List<Location> destinations = new ArrayList<Location>();
 
-        // Collect all reachable islands except the player's current location
+        // Kumpulkan seluruh pulau terjangkau selain lokasi tempat pemain berada saat ini
         for (int i = 0; i < reachable.size(); i++) {
             Location loc = reachable.get(i);
             if (!loc.equals(currentLocation)) {

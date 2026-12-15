@@ -29,3 +29,6 @@ data/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Documentation
+RINGKASAN_KONSEP.md

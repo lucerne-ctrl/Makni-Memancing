@@ -11,17 +11,22 @@ import src.model.Player;
 import src.service.ShopService;
 import src.storage.SaveManager;
 
+/**
+ * Menyediakan seluruh tampilan antarmuka teks (Terminal UI) untuk game "Makni Memancing",
+ * meliputi spanduk sambutan, menu slot simpanan, status pemain, tabel inventaris beserta
+ * indikator pengurutan Insertion Sort, menu toko, menu perjalanan graf (BFS + Dijkstra),
+ * dan ringkasan akhir sesi.
+ */
 public class GameUI {
 
-    // Clears the terminal screen using ANSI escape codes.
-    // Note: If ANSI codes do not render in an older IDE console,
-    // you can replace this with a for-loop that prints 50 blank lines.
+    // Membersihkan layar terminal menggunakan kode escape ANSI.
+    // Catatan: Jika kode ANSI tidak didukung di konsol IDE lama, dapat diganti loop 50 baris kosong.
     public static void clearScreen() {
         System.out.print("\033[H\033[2J");
         System.out.flush();
     }
 
-    // Displays the game title banner at startup
+    // Menampilkan spanduk judul permainan saat aplikasi pertama kali dijalankan
     public void displayWelcomeBanner() {
         System.out.println("============================================================");
         System.out.println("                      MAKNI MEMANCING                       ");
@@ -29,7 +34,7 @@ public class GameUI {
         System.out.println("============================================================");
     }
 
-    // Displays the Save Slot selection screen (Slots 1 to 3, Delete option, Exit option)
+    // Menampilkan layar pemilihan Slot Simpanan (Slot 1 hingga 3, opsi Hapus, dan Keluar)
     public void displaySaveSlots(SaveManager saveManager) {
         System.out.println();
         System.out.println("======================== SAVE SLOTS ========================");
@@ -43,7 +48,7 @@ public class GameUI {
         System.out.println("============================================================");
     }
 
-    // Displays the player's current status header before each menu prompt
+    // Menampilkan tajuk status pemain (nama, gold, lokasi pulau, dan joran aktif) sebelum menu utama
     public void displayPlayerStatus(Player player) {
         FishingRod rod = player.getEquippedRod();
         String rodInfo = "None";
@@ -58,7 +63,7 @@ public class GameUI {
         System.out.println("------------------------------------------------------------");
     }
 
-    // Displays the main game menu
+    // Menampilkan daftar pilihan Menu Utama permainan
     public void displayMainMenu() {
         System.out.println("Main Menu:");
         System.out.println("  1. Fish");
@@ -69,7 +74,7 @@ public class GameUI {
         System.out.println("------------------------------------------------------------");
     }
 
-    // Displays the result after casting a fishing line
+    // Menampilkan rincian ikan yang baru tertangkap setelah memancing
     public void displayCatchResult(Fish caughtFish) {
         System.out.println();
         if (caughtFish == null) {
@@ -87,12 +92,15 @@ public class GameUI {
         System.out.println("************************************************************");
     }
 
-    // Displays the player's fish inventory in a formatted table
+    // Menampilkan tabel inventaris ikan pemain tanpa tajuk pengurutan
     public void displayInventory(List<Fish> inventory) {
         displayInventory(inventory, null);
     }
 
-    // Displays the player's fish inventory with an optional active sort header
+    /**
+     * Menampilkan tabel inventaris ikan pemain disertai informasi kriteria serta arah
+     * pengurutan Insertion Sort yang sedang aktif (Ascending ↑ / Descending ↓).
+     */
     public void displayInventory(List<Fish> inventory, String sortLabel) {
         System.out.println();
         System.out.println("=========================== FISH INVENTORY ===========================");
@@ -129,12 +137,16 @@ public class GameUI {
         System.out.println("======================================================================");
     }
 
-    // Displays the Inventory action menu with default Catch Order active
+    // Menampilkan menu pengurutan inventaris dengan status default Catch Order aktif
     public void displayInventoryMenu() {
         displayInventoryMenu(Player.SORT_CATCH_ORDER);
     }
 
-    // Displays the Inventory sort menu, marking the currently active option
+    /**
+     * Menampilkan pilihan kriteria pengurutan inventaris (Catch Order, Rarity, Weight, Value)
+     * serta menandai kriteria yang sedang aktif untuk menginformasikan bahwa memilihnya lagi
+     * akan membalik arah urutan (Ascending <-> Descending).
+     */
     public void displayInventoryMenu(String currentSortType) {
         System.out.println("Sort Inventory:");
         System.out.println("  1. Catch Order" + getActiveSortTag(Player.SORT_CATCH_ORDER, currentSortType));
@@ -152,7 +164,7 @@ public class GameUI {
         return "";
     }
 
-    // Displays the shop menu along with current rod upgrade info
+    // Menampilkan menu Toko beserta informasi gold, jumlah ikan, dan detail upgrade joran berikutnya
     public void displayShopMenu(Player player, ShopService shopService) {
         FishingRod currentRod = player.getEquippedRod();
         FishingRod nextRod = shopService.getNextRod(currentRod);
@@ -190,7 +202,10 @@ public class GameUI {
         System.out.println("============================================================");
     }
 
-    // Displays reachable islands, shortest distance in meters, and travel fare in gold
+    /**
+     * Menampilkan menu perjalanan (Travel Menu) berisi daftar pulau yang dapat dijangkau (hasil BFS),
+     * jarak rute terpendek dalam meter (hasil Algoritma Dijkstra), dan tarif perjalanan dalam gold.
+     */
     public void displayTravelMenu(Location currentLocation, List<Location> destinations,
                                   WorldMap worldMap, TravelManager travelManager) {
         System.out.println();
@@ -218,7 +233,7 @@ public class GameUI {
         System.out.println("============================================================");
     }
 
-    // Displays the end-of-session summary table comparing Current Gold vs. Total Gold Earned
+    // Menampilkan tabel ringkasan akhir sesi (perbandingan Current Gold vs. Total Gold Earned)
     public void displaySessionSummary(Player player) {
         FishingRod rod = player.getEquippedRod();
         String rodText = "None";

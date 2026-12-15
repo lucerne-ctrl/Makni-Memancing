@@ -6,12 +6,16 @@ import src.model.Fish;
 import src.model.FishingRod;
 import src.model.Player;
 
+/**
+ * Layanan ekonomi toko untuk menjual ikan hasil tangkapan dan meningkatkan (upgrade)
+ * tingkatan joran pancing pemain.
+ */
 public class ShopService {
     private FishingRod[] rodTiers;
 
     public ShopService() {
-        // 4 fishing rod tiers (Level 1 matches Player's starting Wooden Rod)
-        // Parameters: name, level, luckBonus, weightMultiplier, upgradeCost (cost to upgrade to next tier)
+        // 4 tingkatan joran pancing (Level 1 sesuai dengan Wooden Rod bawaan pemain baru)
+        // Parameter: nama, level, luckBonus, weightMultiplier, upgradeCost (biaya naik ke level berikutnya)
         this.rodTiers = new FishingRod[4];
         this.rodTiers[0] = new FishingRod("Wooden Rod", 1, 0.0, 1.0, 100);
         this.rodTiers[1] = new FishingRod("Bamboo Rod", 2, 5.0, 1.25, 300);
@@ -19,9 +23,11 @@ public class ShopService {
         this.rodTiers[3] = new FishingRod("Golden Rod", 4, 20.0, 2.0, 0);
     }
 
-    // Sells a single fish at the given index in the player's inventory.
-    // Adds its goldValue to both currentGold and totalGoldEarned.
-    // Returns the gold earned (0 if the index is invalid or inventory is empty).
+    /**
+     * Menjual satu ekor ikan pada indeks tertentu di inventaris pemain.
+     * Menambahkan hasil gold ke currentGold sekaligus totalGoldEarned.
+     * Mengembalikan jumlah gold yang diperoleh (0 jika indeks tidak valid atau inventaris kosong).
+     */
     public int sellFish(Player player, int index) {
         if (player == null) {
             System.out.println("Error: Player cannot be null.");
@@ -51,9 +57,10 @@ public class ShopService {
         return earnedGold;
     }
 
-    // Sells every fish in the player's inventory.
-    // Adds the total gold to both currentGold and totalGoldEarned.
-    // Returns the total gold earned.
+    /**
+     * Menjual seluruh ikan di inventaris pemain sekaligus dan mengosongkan inventaris.
+     * Menambahkan total gold ke currentGold sekaligus totalGoldEarned.
+     */
     public int sellAllFish(Player player) {
         if (player == null) {
             System.out.println("Error: Player cannot be null.");
@@ -81,9 +88,10 @@ public class ShopService {
         return totalEarned;
     }
 
-    // Upgrades the player's equipped FishingRod to the next tier if they have enough gold.
-    // Deducts gold from currentGold and equips the next FishingRod.
-    // Returns true if upgrade succeeds, false otherwise.
+    /**
+     * Meningkatkan (upgrade) joran pemain ke tingkatan berikutnya apabila gold mencukupi.
+     * Memotong currentGold dan memasang joran baru pada objek Player.
+     */
     public boolean upgradeRod(Player player) {
         if (player == null || player.getEquippedRod() == null) {
             System.out.println("Error: Player or equipped rod is missing.");
@@ -118,7 +126,7 @@ public class ShopService {
         return true;
     }
 
-    // Returns the next FishingRod tier after currentRod, or null if already at max tier
+    // Mengembalikan tingkatan FishingRod berikutnya setelah currentRod, atau null jika sudah maksimum
     public FishingRod getNextRod(FishingRod currentRod) {
         if (currentRod == null) {
             return null;
@@ -134,7 +142,7 @@ public class ShopService {
         return null;
     }
 
-    // Returns the gold cost required to upgrade the player's current rod (0 if max level)
+    // Mengembalikan biaya gold untuk upgrade joran pemain saat ini (0 jika sudah level maksimum)
     public int getNextUpgradeCost(Player player) {
         if (player == null || player.getEquippedRod() == null) {
             return 0;
@@ -150,7 +158,7 @@ public class ShopService {
             return cost;
         }
 
-        // Fallback to the tier table if the saved rod had 0 cost
+        // Cadangan dari tabel tingkatan joran jika joran tersimpan memiliki biaya 0
         for (int i = 0; i < rodTiers.length; i++) {
             if (rodTiers[i].getLevel() == currentRod.getLevel()) {
                 return rodTiers[i].getUpgradeCost();
@@ -160,7 +168,7 @@ public class ShopService {
         return 0;
     }
 
-    // Returns all defined rod upgrade tiers
+    // Mengembalikan seluruh daftar tingkatan upgrade joran yang tersedia
     public FishingRod[] getRodTiers() {
         return rodTiers;
     }

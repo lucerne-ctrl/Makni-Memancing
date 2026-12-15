@@ -2,6 +2,11 @@ package src.ui;
 
 import java.util.Scanner;
 
+/**
+ * Kelas bantu untuk membaca masukan pengguna dari terminal secara aman menggunakan {@link Scanner}.
+ * Seluruh method membaca baris penuh dengan {@code nextLine()} agar terhindar dari kesalahan
+ * {@code InputMismatchException} maupun sisa karakter baris baru (newline) di buffer input.
+ */
 public class InputHelper {
     private static Scanner sharedScanner = new Scanner(System.in);
     private Scanner scanner;
@@ -19,8 +24,7 @@ public class InputHelper {
         }
     }
 
-    // Safely reads an integer between min and max (inclusive).
-    // Repeats until the user enters a valid number in range.
+    // Membaca bilangan bulat secara aman dalam rentang [min, max] (inklusif) hingga masukan valid
     public int readInt(String prompt, int min, int max) {
         while (true) {
             System.out.print(prompt);
@@ -43,7 +47,7 @@ public class InputHelper {
         }
     }
 
-    // Safely reads a non-empty String from the user.
+    // Membaca teks String tidak kosong secara aman dari pengguna
     public String readString(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -61,7 +65,7 @@ public class InputHelper {
         }
     }
 
-    // Asks a Yes/No question (accepts Y/YES or N/NO, case-insensitive)
+    // Mengajukan pertanyaan konfirmasi Ya/Tidak (menerima Y/YES atau N/NO, tidak peka huruf besar/kecil)
     public boolean confirmYesNo(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -81,7 +85,7 @@ public class InputHelper {
         }
     }
 
-    // Asks for confirmation twice and returns true only if both answers are Yes
+    // Meminta konfirmasi dua kali berturut-turut dan hanya mengembalikan true jika keduanya Ya
     public boolean doubleConfirm(String firstPrompt, String secondPrompt) {
         boolean firstChoice = confirmYesNo(firstPrompt);
         if (!firstChoice) {
@@ -90,9 +94,7 @@ public class InputHelper {
         return confirmYesNo(secondPrompt);
     }
 
-    // Pauses the screen until the player presses Enter.
-    // Note: readInt(), readString(), and confirmYesNo() all use nextLine(),
-    // so no leftover newline remains in the input buffer.
+    // Menjeda layar hingga pemain menekan Enter sebelum tampilan dibersihkan
     public static void pressEnterToContinue() {
         System.out.print("\nPress Enter to continue...");
         if (sharedScanner.hasNextLine()) {
