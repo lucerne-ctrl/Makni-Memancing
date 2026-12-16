@@ -15,10 +15,13 @@ import src.ui.GameUI;
 import src.ui.InputHelper;
 
 /**
- * Titik masuk utama (entry point) aplikasi terminal "Makni Memancing".
- * Mengintegrasikan seluruh modul: graf peta pulau ({@link WorldMap}, {@link TravelManager}),
- * mekanika memancing dan toko ({@link FishingEngine}, {@link ShopService}), persistensi
- * 3 slot simpanan dengan auto-save ({@link SaveManager}), serta antarmuka terminal ({@link GameUI}, {@link InputHelper}).
+ * Titik masuk utama (entry point).
+ * Mengintegrasikan seluruh modul: graf peta pulau ({@link WorldMap},
+ * {@link TravelManager}),
+ * mekanika memancing dan toko ({@link FishingEngine}, {@link ShopService}),
+ * persistensi
+ * 3 slot simpanan dengan auto-save ({@link SaveManager}), serta antarmuka
+ * terminal ({@link GameUI}, {@link InputHelper}).
  */
 public class Main {
 
@@ -41,7 +44,8 @@ public class Main {
         // Muat katalog spesies ikan dari berkas resources/fish.txt
         List<Fish> availableFish = saveManager.loadFishSpecies(FISH_FILE_PATH);
 
-        // Loop menu awal pemilihan Slot Simpanan (1-3: Main, 4: Hapus Simpanan, 0: Keluar)
+        // Loop menu awal pemilihan Slot Simpanan (1-3: Main, 4: Hapus Simpanan, 0:
+        // Keluar)
         Player player = null;
         int selectedSlot = -1;
         String activeSavePath = null;
@@ -158,7 +162,8 @@ public class Main {
         inputHelper.close();
     }
 
-    // Menangani penghapusan slot simpanan dengan konfirmasi ganda (double confirmation)
+    // Menangani penghapusan slot simpanan dengan konfirmasi ganda (double
+    // confirmation)
     private static void handleDeleteSaveSlot(SaveManager saveManager, InputHelper inputHelper) {
         int slotToDelete = inputHelper.readInt(
                 "Choose a save slot to delete (1-3, 0 to cancel): ", 0, 3);
@@ -188,7 +193,8 @@ public class Main {
         }
     }
 
-    // Membuat objek Player baru dan memastikan lokasi awalnya terdaftar pada graf peta
+    // Membuat objek Player baru dan memastikan lokasi awalnya terdaftar pada graf
+    // peta
     private static Player createNewPlayer(InputHelper inputHelper, WorldMap worldMap) {
         String playerName = readValidPlayerName(inputHelper);
         Player player = new Player(playerName);
@@ -226,7 +232,8 @@ public class Main {
         }
     }
 
-    // Menangani sub-menu Inventaris (melihat dan mengurutkan ikan dengan Insertion Sort + toggle arah)
+    // Menangani sub-menu Inventaris (melihat dan mengurutkan ikan dengan Insertion
+    // Sort + toggle arah)
     private static void handleInventoryMenu(Player player, GameUI gameUI, InputHelper inputHelper,
             SaveManager saveManager, String activeSavePath, int activeSlot) {
         boolean inInventory = true;
@@ -277,7 +284,8 @@ public class Main {
         }
     }
 
-    // Menangani loop sub-menu Toko (jual satu ikan, jual semua ikan, dan upgrade joran)
+    // Menangani loop sub-menu Toko (jual satu ikan, jual semua ikan, dan upgrade
+    // joran)
     private static void handleShopMenu(Player player, ShopService shopService,
             GameUI gameUI, InputHelper inputHelper,
             SaveManager saveManager, String activeSavePath, int activeSlot) {
@@ -346,7 +354,8 @@ public class Main {
         }
     }
 
-    // Menangani sub-menu Perjalanan: menampilkan pulau terjangkau (BFS) beserta jarak/tarif (Dijkstra)
+    // Menangani sub-menu Perjalanan: menampilkan pulau terjangkau (BFS) beserta
+    // jarak/tarif (Dijkstra)
     private static void handleTravelMenu(Player player, WorldMap worldMap, TravelManager travelManager,
             GameUI gameUI, InputHelper inputHelper,
             SaveManager saveManager, String activeSavePath, int activeSlot) {
@@ -359,11 +368,13 @@ public class Main {
             return;
         }
 
-        // Ambil seluruh pulau yang dapat dijangkau dari simpul lokasi saat ini melalui BFS
+        // Ambil seluruh pulau yang dapat dijangkau dari simpul lokasi saat ini melalui
+        // BFS
         List<Location> reachable = worldMap.getReachableLocations(currentLocation);
         List<Location> destinations = new ArrayList<Location>();
 
-        // Kumpulkan seluruh pulau terjangkau selain lokasi tempat pemain berada saat ini
+        // Kumpulkan seluruh pulau terjangkau selain lokasi tempat pemain berada saat
+        // ini
         for (int i = 0; i < reachable.size(); i++) {
             Location loc = reachable.get(i);
             if (!loc.equals(currentLocation)) {

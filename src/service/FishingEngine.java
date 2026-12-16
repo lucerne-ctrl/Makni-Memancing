@@ -13,8 +13,8 @@ import src.model.Rarity;
 /**
  * Mesin utama mekanika memancing pada "Makni Memancing".
  * Mengelola penyaringan spesies ikan berdasarkan lokasi pulau saat ini, penentuan
- * tingkat kelangkaan (RNG berbobot dengan luckBonus joran), perhitungan berat dan
- * nilai gold ikan, serta menyediakan utilitas pengurutan Insertion Sort untuk inventaris.
+ * tingkat kelangkaan (RNG berbobot dengan luckBonus joran), serta perhitungan berat
+ * dan nilai gold ikan hasil tangkapan.
  */
 public class FishingEngine {
     private Random random;
@@ -198,42 +198,5 @@ public class FishingEngine {
         }
 
         return goldValue;
-    }
-
-    /**
-     * Menyisipkan ikan hasil tangkapan baru ke inventaris sambil menjaga urutan
-     * berdasarkan nilai gold secara Descending menggunakan Insertion Sort (duplikat dipertahankan).
-     */
-    public void insertFishSorted(List<Fish> inventory, Fish newFish) {
-        if (inventory == null || newFish == null) {
-            return;
-        }
-
-        inventory.add(newFish);
-        sortInventoryByGoldDescending(inventory);
-    }
-
-    /**
-     * Pengurutan manual Insertion Sort secara Descending berdasarkan goldValue.
-     * Menggunakan perbandingan ketat ('<') sehingga bersifat stabil (stable sort)
-     * dan mempertahankan ikan dengan nilai gold yang sama sesuai urutan sebelumnya.
-     */
-    public void sortInventoryByGoldDescending(List<Fish> inventory) {
-        if (inventory == null || inventory.size() <= 1) {
-            return;
-        }
-
-        for (int i = 1; i < inventory.size(); i++) {
-            Fish currentFish = inventory.get(i);
-            int j = i - 1;
-
-            // Geser ikan bernilai gold lebih kecil satu posisi ke kanan
-            while (j >= 0 && inventory.get(j).getGoldValue() < currentFish.getGoldValue()) {
-                inventory.set(j + 1, inventory.get(j));
-                j = j - 1;
-            }
-
-            inventory.set(j + 1, currentFish);
-        }
     }
 }

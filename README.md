@@ -72,7 +72,7 @@
 | `src.graph` | `Route` | Represents a weighted graph edge (`destination`, `distance` in meters). |
 | `src.graph` | `WorldMap` | Undirected weighted graph using an Adjacency List (`Map<Location, List<Route>>`), `Scanner` loader for `resources/location.txt`, BFS (`isReachable`, `getReachableLocations`), and Dijkstra's Algorithm (`findShortestDistance`). |
 | `src.graph` | `TravelManager` | Validates reachability (BFS), rod level, and gold balance, computes fare from Dijkstra's shortest distance, deducts gold, and updates player location. |
-| `src.service` | `FishingEngine` | Handles location-based fish filtering, luck-adjusted rarity RNG, weight/gold calculations, and descending gold Insertion Sort utility. |
+| `src.service` | `FishingEngine` | Handles location-based fish filtering, luck-adjusted rarity RNG, and weight/gold calculations. |
 | `src.service` | `ShopService` | Manages selling single/all fish, updating `currentGold` and `totalGoldEarned`, and upgrading fishing rods across 4 tiers. |
 | `src.storage` | `SaveManager` | Handles plain-text CSV save/load across 3 save slots (`savePlayer`, `loadPlayer`, `getSlotSummary`, `deleteSlot`) and loads fish species from `resources/fish.txt`. |
 | `src.ui` | `GameUI` | Renders ASCII banners, Save Slots menu, player status header, formatted inventory & travel tables, shop menu, session summary, and ANSI screen clearing. |
