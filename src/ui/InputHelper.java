@@ -2,11 +2,7 @@ package src.ui;
 
 import java.util.Scanner;
 
-/**
- * Kelas bantu untuk membaca masukan pengguna dari terminal secara aman menggunakan {@link Scanner}.
- * Seluruh method membaca baris penuh dengan {@code nextLine()} agar terhindar dari kesalahan
- * {@code InputMismatchException} maupun sisa karakter baris baru (newline) di buffer input.
- */
+// Pembantu input terminal yang aman menggunakan Scanner
 public class InputHelper {
     private static Scanner sharedScanner = new Scanner(System.in);
     private Scanner scanner;

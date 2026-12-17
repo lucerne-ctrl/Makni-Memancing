@@ -3,21 +3,8 @@ package src.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Merepresentasikan data pemain beserta inventaris hasil tangkapan ikannya.
- * Selain menyimpan profil (nama, gold, lokasi saat ini, joran terpasang), kelas ini
- * mengimplementasikan pengurutan inventaris menggunakan algoritma Insertion Sort
- * (Pengurutan Sisip) berdasarkan 4 kriteria: Urutan Tangkap (ID), Rarity, Berat, dan Nilai Gold.
- *
- * Alasan pemilihan Insertion Sort:
- * 1. Bersifat stabil (stable sort): perbandingan ketat ('<' atau '>') memastikan ikan dengan
- *    nilai kriteria yang sama tetap mempertahankan urutan relatif sebelumnya.
- * 2. Efisien untuk daftar yang sudah hampir terurut atau berukuran kecil–menengah (kompleksitas
- *    terbaik O(n) saat data sudah terurut, terburuk O(n^2)).
- * 3. Bekerja secara in-place pada ArrayList dengan kompleksitas memori tambahan O(1).
- */
+// Data pemain, inventaris ikan, dan pengurutan Insertion Sort (Catch Order, Rarity, Weight, Value)
 public class Player {
-    // Konstanta pilihan kriteria pengurutan inventaris
     public static final String SORT_CATCH_ORDER = "CATCH_ORDER";
     public static final String SORT_RARITY = "RARITY";
     public static final String SORT_WEIGHT = "WEIGHT";
@@ -29,15 +16,11 @@ public class Player {
     private String currentLocationName;
     private FishingRod equippedRod;
     private List<Fish> inventory;
-    // Penghitung ID otomatis (auto-increment) untuk mencatat urutan tangkap tiap ikan
     private int nextFishId;
-    // Status kriteria dan arah pengurutan aktif (Ascending = true, Descending = false)
     private String currentSortType;
     private boolean sortAscending;
 
-    /**
-     * Konstruktor untuk memulai permainan baru dari pulau awal "Keputih" dengan Wooden Rod Lv.1.
-     */
+    // Konstruktor game baru (mulai di Keputih dengan Wooden Rod Lv.1)
     public Player(String name) {
         this.name = name;
         this.currentGold = 0;
@@ -50,9 +33,7 @@ public class Player {
         this.sortAscending = true;
     }
 
-    /**
-     * Konstruktor lengkap yang digunakan saat memuat data pemain dari berkas simpanan (save file).
-     */
+    // Konstruktor lengkap untuk memuat data dari save file
     public Player(String name, int currentGold, int totalGoldEarned,
                   String currentLocationName, FishingRod equippedRod, List<Fish> inventory) {
         this.name = name;
@@ -205,10 +186,7 @@ public class Player {
         return sortAscending;
     }
 
-    /**
-     * Mengembalikan label deskriptif dari kriteria dan arah pengurutan yang sedang aktif
-     * (contoh: "Weight (Descending ↓)" atau "Catch Order (Ascending ↑)").
-     */
+    // Label kriteria dan arah pengurutan aktif (misal: "Weight (Descending ↓)")
     public String getSortLabel() {
         String criterionName;
         if (SORT_RARITY.equals(currentSortType)) {
@@ -228,14 +206,7 @@ public class Player {
         }
     }
 
-    /**
-     * Menerapkan pilihan pengurutan inventaris dengan mekanisme pembalikan arah otomatis:
-     * - Jika pemain memilih kriteria yang sama dengan kriteria aktif, arah urutan dibalik
-     *   (Ascending <-> Descending).
-     * - Jika pemain memilih kriteria berbeda, arah urutan diatur ulang ke arah default alami:
-     *   Catch Order -> Ascending (terlama ke terbaru), sedangkan Rarity/Weight/Value -> Descending
-     *   (tertinggi/terlangka lebih dahulu).
-     */
+    // Pilih sort yang sama -> balik arah (Asc/Desc); pilih yang beda -> reset ke default
     public void applyInventorySort(String chosenSort) {
         if (chosenSort == null) {
             return;
@@ -271,13 +242,7 @@ public class Player {
         sortInventoryByRarity(false);
     }
 
-    /**
-     * Mengurutkan inventaris ikan berdasarkan tingkat kelangkaan (Rarity) menggunakan
-     * Insertion Sort secara stabil.
-     * Elemen 'key' disisipkan ke posisi tepat di sub-daftar kiri yang sudah terurut dengan
-     * membandingkan nilai ordinal() (COMMON=0 .. LEGENDARY=3). Operator ketat '>' / '<'
-     * memastikan ikan dengan Rarity sama tidak saling bertukar posisi (stable).
-     */
+    // Insertion Sort berdasarkan Rarity (stabil: pakai '<' / '>')
     public void sortInventoryByRarity(boolean ascending) {
         for (int i = 1; i < inventory.size(); i++) {
             Fish key = inventory.get(i);
@@ -311,11 +276,7 @@ public class Player {
         sortInventoryByWeight(false);
     }
 
-    /**
-     * Mengurutkan inventaris ikan berdasarkan berat (weight) menggunakan Insertion Sort secara stabil.
-     * Mendukung arah Ascending (teringan dulu) maupun Descending (terberat dulu) dengan
-     * perbandingan ketat '>' / '<' agar ikan berbobot sama mempertahankan urutan relatifnya.
-     */
+    // Insertion Sort berdasarkan berat ikan (stabil: pakai '<' / '>')
     public void sortInventoryByWeight(boolean ascending) {
         for (int i = 1; i < inventory.size(); i++) {
             Fish key = inventory.get(i);
@@ -349,10 +310,7 @@ public class Player {
         sortInventoryByValue(false);
     }
 
-    /**
-     * Mengurutkan inventaris ikan berdasarkan nilai jual (goldValue) menggunakan Insertion Sort
-     * secara stabil. Mendukung arah Ascending (termurah dulu) maupun Descending (termahal dulu).
-     */
+    // Insertion Sort berdasarkan nilai gold (stabil: pakai '<' / '>')
     public void sortInventoryByValue(boolean ascending) {
         for (int i = 1; i < inventory.size(); i++) {
             Fish key = inventory.get(i);
@@ -386,11 +344,7 @@ public class Player {
         sortInventoryByCatchOrder(true);
     }
 
-    /**
-     * Mengurutkan inventaris ikan berdasarkan urutan tangkap (Fish ID) menggunakan Insertion Sort.
-     * Arah Ascending menampilkan ikan yang lebih dulu ditangkap, sedangkan Descending menampilkan
-     * ikan yang paling baru ditangkap.
-     */
+    // Insertion Sort berdasarkan urutan tangkap / Fish ID
     public void sortInventoryByCatchOrder(boolean ascending) {
         for (int i = 1; i < inventory.size(); i++) {
             Fish key = inventory.get(i);

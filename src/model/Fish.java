@@ -1,13 +1,8 @@
 package src.model;
 
-/**
- * Merepresentasikan data ikan di dalam game "Makni Memancing".
- * Kelas ini digunakan untuk dua peran:
- * 1. Templat spesies ikan yang dimuat dari berkas resources/fish.txt (memiliki minWeight, maxWeight, baseGold).
- * 2. Ikan hasil tangkapan di inventaris pemain (memiliki id urutan tangkap, weight aktual, dan goldValue aktual).
- */
+// Data ikan: dipakai untuk spesies dari fish.txt dan hasil tangkapan di inventaris
 public class Fish {
-    // ID unik berurutan (auto-increment) yang mencatat urutan tangkap ikan (Catch Order)
+    // ID berurutan untuk mencatat urutan tangkap (Catch Order)
     private int id;
     private String name;
     private Rarity rarity;
@@ -15,14 +10,12 @@ public class Fish {
     private int goldValue;
     private String locationName;
 
-    // Atribut templat spesies ikan (dimuat dari berkas resources/fish.txt)
+    // Data spesies dari resources/fish.txt
     private double minWeight;
     private double maxWeight;
     private int baseGold;
 
-    /**
-     * Konstruktor untuk ikan hasil tangkapan yang disimpan di inventaris pemain atau berkas save.
-     */
+    // Konstruktor ikan hasil tangkapan
     public Fish(String name, Rarity rarity, double weight, int goldValue, String locationName) {
         this.name = name;
         this.rarity = rarity;
@@ -34,9 +27,7 @@ public class Fish {
         this.baseGold = goldValue;
     }
 
-    /**
-     * Konstruktor untuk definisi spesies ikan yang dimuat dari resources/fish.txt.
-     */
+    // Konstruktor spesies ikan dari resources/fish.txt
     public Fish(String locationName, String name, Rarity rarity, double minWeight, double maxWeight, int baseGold) {
         this.locationName = locationName;
         this.name = name;

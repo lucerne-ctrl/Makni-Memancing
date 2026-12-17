@@ -14,15 +14,7 @@ import src.storage.SaveManager;
 import src.ui.GameUI;
 import src.ui.InputHelper;
 
-/**
- * Titik masuk utama (entry point).
- * Mengintegrasikan seluruh modul: graf peta pulau ({@link WorldMap},
- * {@link TravelManager}),
- * mekanika memancing dan toko ({@link FishingEngine}, {@link ShopService}),
- * persistensi
- * 3 slot simpanan dengan auto-save ({@link SaveManager}), serta antarmuka
- * terminal ({@link GameUI}, {@link InputHelper}).
- */
+// Titik masuk utama game terminal "Makni Memancing"
 public class Main {
 
     private static final String LOCATION_FILE_PATH = "resources/location.txt";

@@ -12,11 +12,7 @@ import src.model.FishingRod;
 import src.model.Player;
 import src.model.Rarity;
 
-/**
- * Mengelola persistensi (penyimpanan dan pemuatan) data pemain pada 3 slot simpanan
- * serta pemuatan katalog spesies ikan dari berkas teks biasa (CSV) menggunakan
- * {@link FileWriter} dan {@link Scanner} tanpa mekanisme Serializable.
- */
+// Mengelola simpan/muat 3 slot data pemain (CSV) dan memuat spesies ikan dari fish.txt
 public class SaveManager {
 
     // Mengembalikan jalur berkas simpanan untuk slot tertentu (Slot 1 hingga 3)
@@ -73,10 +69,7 @@ public class SaveManager {
         return file.delete();
     }
 
-    /**
-     * Menyimpan seluruh status Player (profil, joran, jumlah ikan, dan daftar inventaris
-     * beserta ID urutan tangkap) ke berkas teks CSV menggunakan FileWriter.
-     */
+    // Simpan data Player ke file teks CSV menggunakan FileWriter
     public boolean savePlayer(Player player, String filePath) {
         if (player == null || filePath == null) {
             return false;
@@ -136,11 +129,7 @@ public class SaveManager {
         }
     }
 
-    /**
-     * Memuat kembali objek Player dari berkas simpanan teks CSV menggunakan Scanner.
-     * Mendukung kompatibilitas mundur terhadap berkas simpanan lama berformat 5 kolom
-     * (tanpa kolom ID urutan tangkap) dengan menetapkan ID cadangan berdasarkan nomor baris.
-     */
+    // Muat data Player dari file teks CSV menggunakan Scanner (dukung format lama 5 kolom)
     public Player loadPlayer(String filePath) {
         if (filePath == null) {
             return null;
@@ -218,12 +207,7 @@ public class SaveManager {
         }
     }
 
-    /**
-     * Memuat seluruh daftar spesies ikan dari berkas resources/fish.txt menggunakan Scanner.
-     * Format berkas (mengikuti pola jumlah-di-awal seperti location.txt):
-     * Baris 1: N (jumlah total spesies ikan)
-     * N baris berikutnya: NamaLokasi,NamaIkan,Rarity,BeratMin,BeratMaks,BaseGold
-     */
+    // Muat daftar spesies ikan dari resources/fish.txt menggunakan Scanner
     public List<Fish> loadFishSpecies(String filePath) {
         List<Fish> speciesList = new ArrayList<Fish>();
         if (filePath == null) {

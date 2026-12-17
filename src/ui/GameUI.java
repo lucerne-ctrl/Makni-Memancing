@@ -11,12 +11,7 @@ import src.model.Player;
 import src.service.ShopService;
 import src.storage.SaveManager;
 
-/**
- * Menyediakan seluruh tampilan antarmuka teks (Terminal UI) untuk game "Makni Memancing",
- * meliputi spanduk sambutan, menu slot simpanan, status pemain, tabel inventaris beserta
- * indikator pengurutan Insertion Sort, menu toko, menu perjalanan graf (BFS + Dijkstra),
- * dan ringkasan akhir sesi.
- */
+// Tampilan antarmuka terminal (menu, status, inventaris, toko, perjalanan, ringkasan)
 public class GameUI {
 
     // Membersihkan layar terminal menggunakan kode escape ANSI.
@@ -97,10 +92,7 @@ public class GameUI {
         displayInventory(inventory, null);
     }
 
-    /**
-     * Menampilkan tabel inventaris ikan pemain disertai informasi kriteria serta arah
-     * pengurutan Insertion Sort yang sedang aktif (Ascending ↑ / Descending ↓).
-     */
+    // Tampilkan tabel inventaris ikan beserta info sort aktif
     public void displayInventory(List<Fish> inventory, String sortLabel) {
         System.out.println();
         System.out.println("=========================== FISH INVENTORY ===========================");
@@ -142,11 +134,7 @@ public class GameUI {
         displayInventoryMenu(Player.SORT_CATCH_ORDER);
     }
 
-    /**
-     * Menampilkan pilihan kriteria pengurutan inventaris (Catch Order, Rarity, Weight, Value)
-     * serta menandai kriteria yang sedang aktif untuk menginformasikan bahwa memilihnya lagi
-     * akan membalik arah urutan (Ascending <-> Descending).
-     */
+    // Tampilkan menu pilihan sort inventaris beserta penanda opsi yang sedang aktif
     public void displayInventoryMenu(String currentSortType) {
         System.out.println("Sort Inventory:");
         System.out.println("  1. Catch Order" + getActiveSortTag(Player.SORT_CATCH_ORDER, currentSortType));
@@ -202,10 +190,7 @@ public class GameUI {
         System.out.println("============================================================");
     }
 
-    /**
-     * Menampilkan menu perjalanan (Travel Menu) berisi daftar pulau yang dapat dijangkau (hasil BFS),
-     * jarak rute terpendek dalam meter (hasil Algoritma Dijkstra), dan tarif perjalanan dalam gold.
-     */
+    // Tampilkan menu perjalanan berisi pulau terjangkau (BFS), jarak (Dijkstra), dan tarif gold
     public void displayTravelMenu(Location currentLocation, List<Location> destinations,
                                   WorldMap worldMap, TravelManager travelManager) {
         System.out.println();

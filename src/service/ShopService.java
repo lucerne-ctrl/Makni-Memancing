@@ -6,10 +6,7 @@ import src.model.Fish;
 import src.model.FishingRod;
 import src.model.Player;
 
-/**
- * Layanan ekonomi toko untuk menjual ikan hasil tangkapan dan meningkatkan (upgrade)
- * tingkatan joran pancing pemain.
- */
+// Layanan toko: jual ikan dan upgrade joran pancing
 public class ShopService {
     private FishingRod[] rodTiers;
 
@@ -23,11 +20,7 @@ public class ShopService {
         this.rodTiers[3] = new FishingRod("Golden Rod", 4, 20.0, 2.0, 0);
     }
 
-    /**
-     * Menjual satu ekor ikan pada indeks tertentu di inventaris pemain.
-     * Menambahkan hasil gold ke currentGold sekaligus totalGoldEarned.
-     * Mengembalikan jumlah gold yang diperoleh (0 jika indeks tidak valid atau inventaris kosong).
-     */
+    // Jual satu ikan pada indeks tertentu dan tambahkan hasilnya ke gold pemain
     public int sellFish(Player player, int index) {
         if (player == null) {
             System.out.println("Error: Player cannot be null.");
@@ -57,10 +50,7 @@ public class ShopService {
         return earnedGold;
     }
 
-    /**
-     * Menjual seluruh ikan di inventaris pemain sekaligus dan mengosongkan inventaris.
-     * Menambahkan total gold ke currentGold sekaligus totalGoldEarned.
-     */
+    // Jual seluruh ikan di inventaris sekaligus
     public int sellAllFish(Player player) {
         if (player == null) {
             System.out.println("Error: Player cannot be null.");
@@ -88,10 +78,7 @@ public class ShopService {
         return totalEarned;
     }
 
-    /**
-     * Meningkatkan (upgrade) joran pemain ke tingkatan berikutnya apabila gold mencukupi.
-     * Memotong currentGold dan memasang joran baru pada objek Player.
-     */
+    // Upgrade joran pemain ke level berikutnya jika gold mencukupi
     public boolean upgradeRod(Player player) {
         if (player == null || player.getEquippedRod() == null) {
             System.out.println("Error: Player or equipped rod is missing.");

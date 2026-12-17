@@ -3,30 +3,18 @@ package src.graph;
 import src.model.Location;
 import src.model.Player;
 
-/**
- * Mengelola logika navigasi dan pelayaran pemain antarpulau di dalam graf peta dunia.
- * Kelas ini menghubungkan algoritma graf pada {@link WorldMap} (BFS untuk keterjangkauan
- * dan Dijkstra untuk jarak terpendek) dengan ekonomi permainan (perhitungan tarif gold
- * serta validasi level joran pemain).
- */
+// Mengelola perjalanan pemain antarpulau (BFS untuk cek rute, Dijkstra untuk tarif gold)
 public class TravelManager {
-    // Tarif pelayaran: 1 gold untuk setiap 10 meter jarak tempuh
+    // Tarif: 1 gold per 10 meter
     private static final int METERS_PER_GOLD = 10;
 
-    // Referensi ke graf peta dunia (Adjacency List)
     private WorldMap worldMap;
 
-    /**
-     * Membuat pengelola perjalanan yang terhubung dengan graf WorldMap.
-     */
     public TravelManager(WorldMap worldMap) {
         this.worldMap = worldMap;
     }
 
-    /**
-     * Mengonversi bobot jarak (meter) menjadi biaya perjalanan (gold),
-     * dengan pembulatan ke atas untuk sisa jarak kurang dari 10 meter.
-     */
+    // Ubah jarak (meter) menjadi biaya gold (dibulatkan ke atas)
     public int calculateFare(int distanceInMeters) {
         if (distanceInMeters <= 0) {
             return 0;
@@ -38,11 +26,7 @@ public class TravelManager {
         return fare;
     }
 
-    /**
-     * Menghitung biaya pelayaran (gold) termurah antara dua simpul pulau
-     * berdasarkan hasil jarak terpendek dari Algoritma Dijkstra.
-     * Mengembalikan -1 jika pulau tujuan tidak dapat dijangkau.
-     */
+    // Hitung tarif gold termurah antara dua pulau berdasarkan Dijkstra (-1 jika tak terjangkau)
     public int calculateFare(Location start, Location destination) {
         int shortestDistance = worldMap.findShortestDistance(start, destination);
         if (shortestDistance < 0) {
@@ -65,17 +49,7 @@ public class TravelManager {
         return travel(player, destination);
     }
 
-    /**
-     * Memproses perpindahan pemain ke pulau tujuan melalui 5 tahap validasi:
-     * 1. Validasi keterjangkauan rute menggunakan BFS (WorldMap.isReachable).
-     * 2. Validasi level joran minimum yang disyaratkan oleh pulau tujuan.
-     * 3. Pencarian jarak terpendek menggunakan Algoritma Dijkstra (findShortestDistance)
-     *    dan konversi jarak menjadi biaya gold.
-     * 4. Pengecekan kecukupan gold milik pemain.
-     * 5. Pemotongan gold dan pembaruan lokasi pemain saat ini.
-     *
-     * @return true jika perjalanan berhasil, atau false jika salah satu syarat tidak terpenuhi.
-     */
+    // Pindahkan pemain ke pulau tujuan setelah cek BFS, level joran, jarak Dijkstra, dan saldo gold
     public boolean travel(Player player, Location destination) {
         if (player == null || destination == null) {
             System.out.println("Error: Player or destination cannot be null.");

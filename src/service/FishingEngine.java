@@ -10,12 +10,7 @@ import src.model.Location;
 import src.model.Player;
 import src.model.Rarity;
 
-/**
- * Mesin utama mekanika memancing pada "Makni Memancing".
- * Mengelola penyaringan spesies ikan berdasarkan lokasi pulau saat ini, penentuan
- * tingkat kelangkaan (RNG berbobot dengan luckBonus joran), serta perhitungan berat
- * dan nilai gold ikan hasil tangkapan.
- */
+// Mesin memancing: filter ikan per lokasi, acak rarity (RNG), hitung berat dan gold
 public class FishingEngine {
     private Random random;
 
@@ -31,11 +26,7 @@ public class FishingEngine {
         }
     }
 
-    /**
-     * Method utama memancing: menangkap satu ikan di lokasi pemain saat ini menggunakan
-     * joran yang terpasang, lalu menambahkannya ke inventaris sesuai urutan tangkap
-     * (dengan pemberian ID auto-increment otomatis melalui Player.addFish).
-     */
+    // Tangkap satu ikan di lokasi pemain saat ini lalu tambahkan ke inventaris
     public Fish catchFish(Player player, List<Fish> availableFish) {
         if (player == null || availableFish == null || availableFish.isEmpty()) {
             return null;
@@ -125,11 +116,7 @@ public class FishingEngine {
         return result;
     }
 
-    /**
-     * Mengacak tingkat kelangkaan (Rarity) menggunakan java.util.Random.
-     * Peluang dasar dari enum Rarity: Common 60%, Uncommon 25%, Rare 12%, Legendary 3%.
-     * Semakin tinggi luckBonus joran, peluang bergeser dari Common menuju ikan lebih langka.
-     */
+    // Acak Rarity (Common 60%, Uncommon 25%, Rare 12%, Legendary 3%) dipengaruhi luckBonus joran
     public Rarity rollRarity(FishingRod rod) {
         double luckBonus = 0.0;
         if (rod != null) {
