@@ -394,9 +394,16 @@ public class Main {
 
         if (travelChoice > 0) {
             Location selectedDestination = destinations.get(travelChoice - 1);
-            boolean traveled = travelManager.travel(player, selectedDestination);
-            if (traveled) {
-                autoSave(saveManager, player, activeSavePath, activeSlot);
+            int fare = travelManager.calculateFare(currentLocation, selectedDestination);
+            boolean confirmed = inputHelper.confirmYesNo(
+                    "Travel to " + selectedDestination.getName() + " for " + fare + " Gold? (Y/N): ");
+            if (confirmed) {
+                boolean traveled = travelManager.travel(player, selectedDestination);
+                if (traveled) {
+                    autoSave(saveManager, player, activeSavePath, activeSlot);
+                }
+            } else {
+                System.out.println("Travel cancelled.");
             }
             InputHelper.pressEnterToContinue();
         }
