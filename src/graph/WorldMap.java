@@ -294,7 +294,7 @@ public class WorldMap {
         }
     }
 
-    // Cari jarak terpendek (meter) dari 'start' ke 'target' menggunakan Dijkstra (-1 jika tak terjangkau)
+    // Cari jarak terpendek dari 'start' ke 'target' menggunakan Dijkstra (-1 jika tak terjangkau)
     public int findShortestDistance(Location start, Location target) {
         if (start == null || target == null) {
             return -1;
@@ -303,9 +303,9 @@ public class WorldMap {
             return -1;
         }
 
-        // Tabel jarak terpendek sementara dari 'start' ke setiap simpul pulau
+        // Tabel jarak terpendek sementara dari 'start' ke setiap pulau
         Map<Location, Integer> distances = new HashMap<Location, Integer>();
-        // Antrean prioritas (Min-Heap) untuk selalu memilih simpul dengan jarak minimum
+        // PriorityQueue untuk selalu memilih simpul dengan jarak minimum
         PriorityQueue<NodeDistance> pq = new PriorityQueue<NodeDistance>();
 
         // Tahap 1: Inisialisasi seluruh jarak simpul ke nilai tak hingga (infinity)
@@ -325,7 +325,7 @@ public class WorldMap {
 
             if (current.equals(target)) {
                 return currentDist;
-            }
+            } 
 
             // Abaikan entri lama (stale) apabila sudah ditemukan jalur yang lebih pendek
             if (currentDist > distances.get(current)) {
